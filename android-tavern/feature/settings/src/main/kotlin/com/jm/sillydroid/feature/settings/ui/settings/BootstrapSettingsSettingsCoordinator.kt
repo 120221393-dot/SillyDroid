@@ -22,7 +22,8 @@ class BootstrapSettingsSettingsCoordinator(
     private val screenController: BootstrapSettingsScreenController,
     private val stopBootstrapForSettings: suspend (String) -> Unit,
     private val defaultServicePort: Int,
-    private val onStartBootstrapConfirmed: () -> Unit
+    private val onStartBootstrapConfirmed: () -> Unit,
+    private val onConfigRendered: () -> Unit = {}
 ) {
     private data class SaveAndRestartResult(
         val configSaved: Boolean,
@@ -218,6 +219,7 @@ class BootstrapSettingsSettingsCoordinator(
             initialFormSnapshot = formController.captureSnapshot()
         }
         refreshDirtyState()
+        onConfigRendered()
     }
 
     private fun hasUnsavedChanges(): Boolean {

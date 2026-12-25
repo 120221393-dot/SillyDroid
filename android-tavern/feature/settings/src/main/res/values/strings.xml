@@ -12,6 +12,8 @@
     <string name="bootstrap_settings_host_keepalive_summary">切换到后台等待任务时，为避免被系统省电策略收口：请把 SillyDroid 加入电池优化白名单，并在系统里允许后台活动。</string>
     <string name="bootstrap_settings_host_battery_action">打开电池优化白名单设置</string>
     <string name="bootstrap_settings_host_battery_summary">打开应用详情页后，系统设置 → 电池 → 选“不受限制”。</string>
+    <string name="bootstrap_settings_host_server_plugins_title">服务端插件（后端插件）</string>
+    <string name="bootstrap_settings_host_server_plugins_summary">启用后可在酒馆「扩展 → 后端插件」里安装和管理服务端插件。需要确认插件来源可信。修改后请「保存并启动」。</string>
     <string name="bootstrap_settings_host_update_title">应用更新</string>
     <string name="bootstrap_settings_about_entry">关于</string>
     <string name="bootstrap_settings_data_summary">宿主界面、浏览器、运行性能和数据维护集中在这里；调整后按提示重启服务或返回主界面生效。</string>

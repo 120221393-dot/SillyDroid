@@ -198,6 +198,7 @@ class BootstrapSettingsActivity : AppCompatActivity() {
     private lateinit var hostUpdateStatusView: TextView
     private lateinit var hostUpdateButton: MaterialButton
     private lateinit var hostUpdateCoordinator: AppUpdateCoordinator
+    private lateinit var hostServerPluginsSwitch: MaterialSwitch
     private lateinit var sectionContainer: LinearLayout
     private lateinit var configPathView: TextView
     private lateinit var warningView: TextView
@@ -488,6 +489,7 @@ class BootstrapSettingsActivity : AppCompatActivity() {
         hostVersionView = findViewById(R.id.bootstrapSettingsHostVersion)
         hostUpdateStatusView = findViewById(R.id.bootstrapSettingsHostUpdateStatus)
         hostUpdateButton = findViewById(R.id.bootstrapSettingsHostUpdateButton)
+        hostServerPluginsSwitch = findViewById(R.id.bootstrapSettingsHostServerPluginsSwitch)
         sectionContainer = findViewById(R.id.bootstrapSettingsSectionContainer)
         configPathView = findViewById(R.id.bootstrapSettingsConfigPath)
         warningView = findViewById(R.id.bootstrapSettingsWarning)
@@ -559,7 +561,10 @@ class BootstrapSettingsActivity : AppCompatActivity() {
                 terminalResetButton,
                 terminalSettingsButton,
                 aboutUpdateButton,
-                aboutGithubButton
+                aboutGithubButton,
+                hostUpdateButton,
+                hostBatteryButton,
+                hostServerPluginsSwitch
             ),
             onTabChanged = { tab ->
                 settingsActivityViewModel.selectTab(tab)
@@ -629,6 +634,12 @@ class BootstrapSettingsActivity : AppCompatActivity() {
         hostBatteryButton.setOnClickListener {
             openAppDetailsForBatteryWhitelist()
         }
+        hostServerPluginsSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (!this::settingsCoordinator.isInitialized) {
+                return@setOnCheckedChangeListener
+            }
+            settingsCoordinator.applyProgrammaticValues(mapOf("enableServerPlugins" to isChecked))
+        }
         hostUpdateCoordinator = AppUpdateCoordinator(
             activity = this,
             appUpdateRepository = appGraph.appUpdateRepository,
@@ -676,7 +687,8 @@ class BootstrapSettingsActivity : AppCompatActivity() {
             onStartBootstrapConfirmed = {
                 updateResultFlags(shouldStartBootstrap = true)
                 finish()
-            }
+            },
+            onConfigRendered = { syncHostServerPluginsSwitch() }
         )
         quickActionsController = BootstrapSettingsQuickActionsController(
             activity = this,
@@ -993,6 +1005,15 @@ class BootstrapSettingsActivity : AppCompatActivity() {
                 releaseExternalFlowFloatingBrowserSuppression()
                 onFailure(error)
             }
+    }
+
+    /** 表单载入/变化后同步宿主页的服务端插件开关，避免显示与 config 真值不一致。 */
+    private fun syncHostServerPluginsSwitch() {
+        if (!this::settingsCoordinator.isInitialized) {
+            return
+        }
+        val values = settingsCoordinator.currentTypedValues() ?: return
+        hostServerPluginsSwitch.isChecked = values["enableServerPlugins"] as? Boolean == true
     }
 
     /** 打开系统应用详情页，方便用户把 SillyDroid 加入电池优化白名单（系统里：电池 → 不受限制）。 */
