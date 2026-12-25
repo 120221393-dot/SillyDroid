@@ -379,19 +379,19 @@ class BootstrapHostConfigStore(context: Context) : HostPreferencesRepository {
     override var crashLogUploadPromptConsumed: Boolean
         get() = preferences.getBoolean(crashLogUploadPromptConsumedKey, false) ||
             preferences.getLong(legacyCrashLogUploadPromptVersionCodeKey, 0L) > 0L
+        set(value) {
+            // 旧开发包曾按 versionCode 记录授权提示；这里迁移为“看过一次即永久不再提示”。
+            preferences.edit()
+                .putBoolean(crashLogUploadPromptConsumedKey, value)
+                .remove(legacyCrashLogUploadPromptVersionCodeKey)
+                .apply()
+        }
 
     override var batheryWhitelistPromptConsumed: Boolean
         get() = preferences.getBoolean(batheryWhitelistPromptConsumedKey, false)
         set(value) {
             preferences.edit()
                 .putBoolean(batheryWhitelistPromptConsumedKey, value)
-                .apply()
-        }
-        set(value) {
-            // 旧开发包曾按 versionCode 记录授权提示；这里迁移为“看过一次即永久不再提示”。
-            preferences.edit()
-                .putBoolean(crashLogUploadPromptConsumedKey, value)
-                .remove(legacyCrashLogUploadPromptVersionCodeKey)
                 .apply()
         }
 
