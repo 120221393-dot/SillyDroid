@@ -79,6 +79,7 @@ interface HostPreferencesRepository {
     var defaultExtensionsPromptConsumed: Boolean
     var crashLogUploadEnabled: Boolean
     var crashLogUploadPromptConsumed: Boolean
+    var batheryWhitelistPromptConsumed: Boolean
     var lastCrashLogAutoUploadKey: String?
     var pendingRendererGoneAutoUploadKey: String?
     var pendingRendererGoneAutoUploadCrashType: String?

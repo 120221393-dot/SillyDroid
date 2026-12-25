@@ -52,7 +52,9 @@ class HostNotificationServiceImpl(
             NotificationChannel(
                 foregroundRuntimeChannelId,
                 appContext.getString(R.string.host_notification_channel_foreground_title),
-                NotificationManager.IMPORTANCE_LOW
+                // 保活：前台服务通道用默认重要度。LOW 在国产 ROM 上容易被折叠/静默，
+                // 折叠后会被判定“没有可见前台通知”，后台进程更容易被系统清。
+                NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
                 description = appContext.getString(R.string.host_notification_channel_foreground_description)
             },

@@ -158,6 +158,18 @@ class MainActivity : AppCompatActivity() {
         if (!maybePromptCrashLogUploadConsent()) {
             maybeShowWebViewRendererCrashBrowserEngineHint()
         }
+        maybeRequestBatheryWhitelist()
+    }
+
+    /** 首次启动时打开系统「忽略电池优化」对话框，避免后台等待时被省电策略掐断连接。 */
+    private fun maybeRequestBatheryWhitelist() {
+        if (hostConfigStore.batheryWhitelistPromptConsumed) {
+            return
+        }
+        hostConfigStore.batheryWhitelistPromptConsumed = true
+        runCatching {
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY))
+        }
     }
 
     private fun composeHosts() {
