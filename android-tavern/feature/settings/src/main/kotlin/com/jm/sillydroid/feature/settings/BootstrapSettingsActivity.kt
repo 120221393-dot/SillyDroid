@@ -192,6 +192,12 @@ class BootstrapSettingsActivity : AppCompatActivity() {
     private lateinit var aboutUpdateStatusView: TextView
     private lateinit var aboutUpdateButton: MaterialButton
     private lateinit var aboutCrashUploadSwitch: MaterialSwitch
+    private lateinit var hostPanelView: View
+    private lateinit var hostBatteryButton: MaterialButton
+    private lateinit var hostVersionView: TextView
+    private lateinit var hostUpdateStatusView: TextView
+    private lateinit var hostUpdateButton: MaterialButton
+    private lateinit var hostUpdateCoordinator: AppUpdateCoordinator
     private lateinit var sectionContainer: LinearLayout
     private lateinit var configPathView: TextView
     private lateinit var warningView: TextView
@@ -289,6 +295,7 @@ class BootstrapSettingsActivity : AppCompatActivity() {
         logsCoordinator.initialize()
         terminalPageController.initialize()
         appUpdateCoordinator.initialize()
+        hostUpdateCoordinator.initialize()
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowTitleEnabled(false)
@@ -476,6 +483,11 @@ class BootstrapSettingsActivity : AppCompatActivity() {
         aboutUpdateStatusView = findViewById(R.id.bootstrapSettingsAboutUpdateStatus)
         aboutUpdateButton = findViewById(R.id.bootstrapSettingsAboutUpdateButton)
         aboutCrashUploadSwitch = findViewById(R.id.bootstrapSettingsAboutCrashUploadSwitch)
+        hostPanelView = findViewById(R.id.bootstrapSettingsHostPanel)
+        hostBatteryButton = findViewById(R.id.bootstrapSettingsHostBatteryButton)
+        hostVersionView = findViewById(R.id.bootstrapSettingsHostVersion)
+        hostUpdateStatusView = findViewById(R.id.bootstrapSettingsHostUpdateStatus)
+        hostUpdateButton = findViewById(R.id.bootstrapSettingsHostUpdateButton)
         sectionContainer = findViewById(R.id.bootstrapSettingsSectionContainer)
         configPathView = findViewById(R.id.bootstrapSettingsConfigPath)
         warningView = findViewById(R.id.bootstrapSettingsWarning)
@@ -503,6 +515,7 @@ class BootstrapSettingsActivity : AppCompatActivity() {
             terminalPanelView = terminalPanelView,
             settingsPanelView = settingsPanelView,
             aboutPanelView = aboutPanelView,
+            hostPanelView = hostPanelView,
             bottomActionBarView = bottomActionBarView,
             configPathView = configPathView,
             warningView = warningView,
@@ -612,6 +625,22 @@ class BootstrapSettingsActivity : AppCompatActivity() {
                     intent = intent
                 )
             }
+        )
+        hostBatteryButton.setOnClickListener {
+            openAppDetailsForBatteryWhitelist()
+        }
+        hostUpdateCoordinator = AppUpdateCoordinator(
+            activity = this,
+            appUpdateRepository = appGraph.appUpdateRepository,
+            runtimeMetadataRepository = appGraph.runtimeMetadataRepository,
+            buildConfig = appGraph.appUpdateBuildConfig,
+            dispatchers = appGraph.dispatchers,
+            hostDownloadNotificationCoordinator = appGraph.hostDownloadNotificationCoordinator,
+            aboutUi = AppUpdateCoordinator.AboutUi(
+                versionView = hostVersionView,
+                statusView = hostUpdateStatusView,
+                actionButton = hostUpdateButton
+            )
         )
         appUpdateCoordinator = AppUpdateCoordinator(
             activity = this,
@@ -964,6 +993,17 @@ class BootstrapSettingsActivity : AppCompatActivity() {
                 releaseExternalFlowFloatingBrowserSuppression()
                 onFailure(error)
             }
+    }
+
+    /** 打开系统应用详情页，方便用户把 SillyDroid 加入电池优化白名单（系统里：电池 → 不受限制）。 */
+    private fun openAppDetailsForBatteryWhitelist() {
+        launchExternalActivityWithFloatingBrowserSuppression(
+            reason = "settings_host_battery_whitelist",
+            intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                data = android.net.Uri.parse("package:${applicationContext.packageName}")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        )
     }
 
     /** 打开外部 Activity 时复用同一抑制策略，避免系统页面上方出现浏览器悬浮球。 */

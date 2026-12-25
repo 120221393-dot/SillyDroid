@@ -118,7 +118,7 @@ class BootstrapHostConfigStore(context: Context) : HostPreferencesRepository {
         }
 
     override var hostDisplayMode: HostDisplayMode
-        get() = HostDisplayMode.fromStorageValue(preferences.getString(hostDisplayModeKey, HostDisplayMode.NORMAL.name))
+        get() = HostDisplayMode.fromStorageValue(preferences.getString(hostDisplayModeKey, HostDisplayMode.IMMERSIVE.name))
         set(value) {
             preferences.edit()
                 .putString(hostDisplayModeKey, value.name)
@@ -282,8 +282,8 @@ class BootstrapHostConfigStore(context: Context) : HostPreferencesRepository {
         }
 
     override var floatingBrowserEnabled: Boolean
-        // 悬浮浏览器涉及高敏感 overlay 权限；新装和未保存用户必须保持关闭。
-        get() = preferences.getBoolean(floatingBrowserEnabledKey, false)
+        // 默认开启后台悬浮浏览器（未授权 overlay 时，主界面会按 canDrawOverlays 自动回落关闭）。
+        get() = preferences.getBoolean(floatingBrowserEnabledKey, true)
         set(value) {
             preferences.edit()
                 .putBoolean(floatingBrowserEnabledKey, value)

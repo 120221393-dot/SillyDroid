@@ -11,6 +11,7 @@ enum class SettingsTab(val tabPosition: Int?) {
     EXTENSIONS(2),
     TERMINAL(3),
     LOGS(4),
+    HOST(5),
     ABOUT(null);
 
     companion object {

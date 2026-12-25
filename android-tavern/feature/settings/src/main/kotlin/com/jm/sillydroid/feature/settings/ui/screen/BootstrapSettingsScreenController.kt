@@ -46,6 +46,7 @@ class BootstrapSettingsScreenController(
     private val terminalPanelView: android.view.View,
     private val settingsPanelView: android.view.View,
     private val aboutPanelView: android.view.View,
+    private val hostPanelView: android.view.View,
     private val bottomActionBarView: android.view.View,
     private val configPathView: TextView,
     private val warningView: TextView,
@@ -332,6 +333,7 @@ class BootstrapSettingsScreenController(
             tabLayout.addTab(tabLayout.newTab().setText(R.string.bootstrap_settings_tab_extensions))
             tabLayout.addTab(tabLayout.newTab().setText(R.string.bootstrap_settings_tab_terminal))
             tabLayout.addTab(tabLayout.newTab().setText(R.string.bootstrap_settings_tab_logs))
+            tabLayout.addTab(tabLayout.newTab().setText(R.string.bootstrap_settings_tab_host))
         }
 
         tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -381,6 +383,7 @@ class BootstrapSettingsScreenController(
         logsPanelView.isVisible = isLogsTab
         terminalPanelView.isVisible = isTerminalTab
         settingsPanelView.isVisible = tab == SettingsTab.SETTINGS
+        hostPanelView.isVisible = tab == SettingsTab.HOST
         aboutPanelView.isVisible = tab == SettingsTab.ABOUT
         searchLayout.isVisible = tab == SettingsTab.SETTINGS
         quickActionsButton.isVisible = tab == SettingsTab.SETTINGS
