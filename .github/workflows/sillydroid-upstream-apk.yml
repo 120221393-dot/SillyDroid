@@ -934,7 +934,7 @@ jobs:
             echo '## SillyDroid Android APK'
             echo
             echo '- Host version: ${{ needs.plan.outputs.host_version }}'
-            echo '- Upstream repo: SillyTavern/SillyTavern'
+            echo '- Upstream repo: 120221393-dot/SillyTavern'
             echo '- Upstream tag: ${{ needs.plan.outputs.tavern_tag }}'
             echo '- Build type: ${{ needs.plan.outputs.build_type }}'
             echo '- Rootfs source: ${{ needs.rootfs_prereq.outputs.source }}'

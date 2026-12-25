@@ -43,7 +43,7 @@ import sys
 import urllib.request
 
 request = urllib.request.Request(
-    'https://api.github.com/repos/SillyTavern/SillyTavern/releases/latest',
+    'https://api.github.com/repos/120221393-dot/SillyTavern/releases/latest',
     headers={'User-Agent': 'SillyDroid-Android-Build'}
 )
 with urllib.request.urlopen(request) as response:
@@ -159,7 +159,7 @@ source_root="$resolved_working_root/source"
 payload_root="$resolved_working_root/payload"
 archive_name="sillytavern-${SILLYDROID_TAVERN_TAG}.tar.gz"
 source_archive_path="$downloads_root/$archive_name"
-source_archive_url="https://github.com/SillyTavern/SillyTavern/archive/refs/tags/${SILLYDROID_TAVERN_TAG}.tar.gz"
+source_archive_url="https://github.com/120221393-dot/SillyTavern/archive/refs/tags/${SILLYDROID_TAVERN_TAG}.tar.gz"
 
 mkdir -p "$downloads_root" "$resolved_target_root"
 sillydroid_download_file_if_missing "$source_archive_url" "$source_archive_path"

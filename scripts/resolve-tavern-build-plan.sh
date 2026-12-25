@@ -13,7 +13,7 @@ requested_tavern_tag='auto'
 requested_build_type='auto'
 compare_base=''
 compare_head='HEAD'
-upstream_repo='SillyTavern/SillyTavern'
+upstream_repo='120221393-dot/SillyTavern'
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 workspace_root="$(cd "$script_dir/.." && pwd)"
