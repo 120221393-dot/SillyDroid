@@ -161,14 +161,17 @@ class MainActivity : AppCompatActivity() {
         maybeRequestBatheryWhitelist()
     }
 
-    /** 首次启动时打开系统「忽略电池优化」对话框，避免后台等待时被省电策略掐断连接。 */
+    /** 首次启动时打开应用详情页（系统里可把 SillyDroid 加入电池优化白名单），避免后台等待时被省电策略掐断连接。 */
     private fun maybeRequestBatheryWhitelist() {
         if (hostConfigStore.batheryWhitelistPromptConsumed) {
             return
         }
         hostConfigStore.batheryWhitelistPromptConsumed = true
         runCatching {
-            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY))
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                data = android.net.Uri.parse("package:${applicationContext.packageName}")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
         }
     }
 
