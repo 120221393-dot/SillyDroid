@@ -71,6 +71,10 @@ class FloatingBrowserUiDelegateRegistry(
             },
             showDownloadFailure = { report ->
                 currentDelegate()?.showDownloadFailure?.invoke(report)
+            },
+            applyGenerationStatus = { status ->
+                // 状态更新走进程级静态入口，即使 Activity 已销毁也能更新悬浮球。
+                FloatingBrowserService.updateStatus(status)
             }
         )
     }

@@ -24,6 +24,7 @@ import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.jm.sillydroid.core.model.settings.FloatingBrowserPosition
 import com.jm.sillydroid.domain.app.SillyDroidAppGraphProvider
@@ -64,6 +65,8 @@ class FloatingBrowserService : Service() {
         private const val ACTION_PREPARE = "com.jm.sillydroid.action.FLOATING_BROWSER_PREPARE"
         private const val ACTION_SHOW = "com.jm.sillydroid.action.FLOATING_BROWSER_SHOW"
         private const val ACTION_HIDE = "com.jm.sillydroid.action.FLOATING_BROWSER_HIDE"
+        private const val ACTION_STATUS = "com.jm.sillydroid.action.FLOATING_BROWSER_STATUS"
+        private const val EXTRA_STATUS = "status"
         @Volatile
         private var activeInstance: FloatingBrowserService? = null
 
@@ -104,6 +107,15 @@ class FloatingBrowserService : Service() {
             }
         }
 
+        /** 页面生成状态变化时更新悬浮球文字；服务未运行时静默忽略。 */
+        fun updateStatus(status: String) {
+            activeInstance?.let { service ->
+                service.mainHandler.post { service.applyStatus(status) }
+            }
+            // 服务未创建时不主动拉起，避免后台把服务拉起来；
+            // 下次 show 的时候状态会被重置为空。
+        }
+
         /** 无需启动服务即可确保残留实例停止。 */
         fun stop(context: Context) {
             activeInstance?.let { service ->
@@ -132,6 +144,8 @@ class FloatingBrowserService : Service() {
     private val powerManager by lazy { getSystemService(PowerManager::class.java) }
     private val keyguardManager by lazy { getSystemService(KeyguardManager::class.java) }
     private var overlayRoot: FrameLayout? = null
+    private var overlayStatusView: TextView? = null
+    private var overlayStatusText: String = ""
     private var overlayLayoutParams: WindowManager.LayoutParams? = null
     private var dockAnimator: ValueAnimator? = null
     private var receiverRegistered = false
@@ -184,6 +198,7 @@ class FloatingBrowserService : Service() {
                 stopSelf()
             }
             ACTION_PREPARE -> hideOverlay(restoreToActivity = true)
+            ACTION_STATUS -> applyStatus(intent.getStringExtra(EXTRA_STATUS).orEmpty())
             null -> Unit
         }
         return START_NOT_STICKY
@@ -229,6 +244,7 @@ class FloatingBrowserService : Service() {
             .onSuccess {
                 overlayRoot = root
                 overlayLayoutParams = layoutParams
+                applyOverlayStatusText()
                 scheduleOverlayPermissionCheck()
                 scheduleOverlayVisibilityDiagnostic(root)
             }
@@ -236,6 +252,23 @@ class FloatingBrowserService : Service() {
                 floatingBrowserRuntime.coordinator.restoreToActivity()
                 disableAfterWindowFailure()
             }
+    }
+
+    /** 把页面生成状态映射成球内短文案；未知/空值隐藏文字。 */
+    private fun applyStatus(status: String) {
+        overlayStatusText = when (status.trim().lowercase()) {
+            "thinking" -> getString(R.string.floating_browser_status_thinking)
+            "streaming" -> getString(R.string.floating_browser_status_streaming)
+            else -> ""
+        }
+        applyOverlayStatusText()
+    }
+
+    private fun applyOverlayStatusText() {
+        val view = overlayStatusView ?: return
+        val text = overlayStatusText
+        view.text = text
+        view.visibility = if (text.isBlank()) View.GONE else View.VISIBLE
     }
 
     /** 把浏览器挂回 Activity 后再删除窗口，避免 View 在 WindowManager 销毁时一并失效。 */
@@ -256,6 +289,7 @@ class FloatingBrowserService : Service() {
         }
         overlayRoot = null
         overlayLayoutParams = null
+        overlayStatusView = null
     }
 
     /** 构建只显示真实浏览器裁剪画面、但不允许页面直接接收触摸的悬浮球。 */
@@ -286,6 +320,19 @@ class FloatingBrowserService : Service() {
         }
         installBubbleTouch(touchShield)
         root.addView(touchShield)
+        val statusView = TextView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(size, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
+            gravity = Gravity.CENTER
+            textSize = 9f
+            setTextColor(ContextCompat.getColor(this@FloatingBrowserService, R.color.floating_browser_icon))
+            setShadowLayer(2f, 0f, 1f, android.graphics.Color.BLACK)
+            maxLines = 1
+            isClickable = false
+            isFocusable = false
+            visibility = View.GONE
+        }
+        root.addView(statusView)
+        overlayStatusView = statusView
         return root
     }
 

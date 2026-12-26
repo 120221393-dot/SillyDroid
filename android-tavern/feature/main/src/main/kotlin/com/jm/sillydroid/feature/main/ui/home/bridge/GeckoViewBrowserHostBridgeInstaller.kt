@@ -63,7 +63,8 @@ class GeckoViewBrowserHostBridgeInstaller(
             reloadTavern = actions.reloadTavern,
             hostVersionInfoJson = actions.hostVersionInfoJson,
             systemInfoJson = actions.systemInfoJson,
-            recordWebPerformanceDiagnosticPayload = actions.recordWebPerformanceDiagnosticPayload
+            recordWebPerformanceDiagnosticPayload = actions.recordWebPerformanceDiagnosticPayload,
+            applyGenerationStatus = actions.applyGenerationStatus
         )
     }
 

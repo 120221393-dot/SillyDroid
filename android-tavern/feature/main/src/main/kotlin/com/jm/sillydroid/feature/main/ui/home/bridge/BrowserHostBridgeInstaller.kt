@@ -75,5 +75,7 @@ data class BrowserHostBridgeActions(
     val systemInfoJson: () -> String = { "{}" },
     val recordWebPerformanceDiagnosticPayload: (String) -> Unit = {},
     val requestNotificationPermission: () -> Unit = {},
-    val showDownloadFailure: (DownloadFailureReport) -> Unit = {}
+    val showDownloadFailure: (DownloadFailureReport) -> Unit = {},
+    /** 页面把当前生成状态（thinking / streaming / idle）同步给宿主。 */
+    val applyGenerationStatus: (String) -> Unit = {}
 )

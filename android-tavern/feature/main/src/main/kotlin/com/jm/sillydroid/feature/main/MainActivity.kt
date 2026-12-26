@@ -770,7 +770,8 @@ class MainActivity : AppCompatActivity() {
                 recordWebPerformanceDiagnosticPayload(payload)
             },
             requestNotificationPermission = { hostIo.requestNotificationPermissionIfNeeded() },
-            showDownloadFailure = hostIo::showDownloadFailure
+            showDownloadFailure = hostIo::showDownloadFailure,
+            applyGenerationStatus = { status -> FloatingBrowserService.updateStatus(status) }
         )
     }
 

@@ -75,6 +75,10 @@ const themePerformanceOptions = new Set(themePerformanceChoices.map(choice => ch
 const themeColorPattern = /^#[\da-f]{6}$/i;
 
 let messageAlertHandler = null;
+// 生成状态：传给宿主，让后台悬浮球显示「思考中/输出中」等短状态。
+let generationStatus = 'idle';
+let generationStatusHandlersBound = false;
+let generationStatusResetTimer = null;
 let androidMultipleSelect2RestoreTimer = null;
 const androidMultipleSelect2NoKeyboardBoundSelects = new WeakSet();
 
@@ -730,6 +734,72 @@ function getMessageEventBinding() {
         source: eventSource,
         messageReceived: event_types.MESSAGE_RECEIVED,
     };
+}
+
+/**
+ * 绑定酒馆的生成生命周期事件，把状态同步到宿主悬浮球。
+ * GENERATION_STARTED → 思考中；首个 STREAM_TOKEN_RECEIVED → 输出中；
+ * GENERATION_ENDED / STOPPED → 空闲。
+ */
+function bindGenerationStatusEvents() {
+    if (generationStatusHandlersBound || !eventSource || !event_types) {
+        return;
+    }
+    generationStatusHandlersBound = true;
+
+    const setStatus = (status) => {
+        if (generationStatus === status) {
+            return;
+        }
+        generationStatus = status;
+        pushGenerationStatusToHost();
+    };
+
+    const onStarted = () => {
+        if (generationStatusResetTimer) {
+            clearTimeout(generationStatusResetTimer);
+            generationStatusResetTimer = null;
+        }
+        setStatus('thinking');
+    };
+    const onToken = () => {
+        setStatus('streaming');
+    };
+    const onEnded = () => {
+        setStatus('idle');
+    };
+
+    try {
+        if (event_types.GENERATION_STARTED) {
+            eventSource.on(event_types.GENERATION_STARTED, onStarted);
+        }
+        if (event_types.STREAM_TOKEN_RECEIVED) {
+            eventSource.on(event_types.STREAM_TOKEN_RECEIVED, onToken);
+        }
+        if (event_types.GENERATION_ENDED) {
+            eventSource.on(event_types.GENERATION_ENDED, onEnded);
+        }
+        if (event_types.GENERATION_STOPPED) {
+            eventSource.on(event_types.GENERATION_STOPPED, onEnded);
+        }
+        if (event_types.MESSAGE_RECEIVED) {
+            eventSource.on(event_types.MESSAGE_RECEIVED, onEnded);
+        }
+    } catch (error) {
+        console.warn('安卓宿主：绑定生成状态事件失败', error);
+    }
+}
+
+function pushGenerationStatusToHost() {
+    const bridge = getBridge();
+    if (!bridge || typeof bridge.setGenerationStatus !== 'function') {
+        return;
+    }
+    try {
+        bridge.setGenerationStatus(generationStatus);
+    } catch (error) {
+        console.warn('安卓宿主：同步生成状态失败', error);
+    }
 }
 
 function formatVersionSummary(info) {
@@ -2691,6 +2761,7 @@ async function ensureSettingsPanel() {
 
 async function init() {
     getExtensionSettings();
+    bindGenerationStatusEvents();
     bindHostVersionInfoRefresh();
     syncMessageAlertListener();
     applyThemeState();

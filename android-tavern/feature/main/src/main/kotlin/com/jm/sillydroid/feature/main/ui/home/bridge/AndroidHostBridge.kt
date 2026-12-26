@@ -22,7 +22,9 @@ class AndroidHostBridge(
     private val reloadTavern: () -> Unit,
     private val hostVersionInfoJson: () -> String,
     private val systemInfoJson: () -> String = { "{}" },
-    private val recordWebPerformanceDiagnosticPayload: (String) -> Unit = {}
+    private val recordWebPerformanceDiagnosticPayload: (String) -> Unit = {},
+    /** 页面把当前生成状态（thinking / streaming / idle）同步给宿主，用于悬浮球状态文字。 */
+    private val applyGenerationStatus: (String) -> Unit = {}
 ) {
     private companion object {
         private const val WEB_PERFORMANCE_DIAGNOSTIC_PAYLOAD_LIMIT = 4_096
@@ -119,6 +121,21 @@ class AndroidHostBridge(
     @JavascriptInterface
     fun getHostVersionInfo(): String {
         return hostVersionInfoJson()
+    }
+
+    /** 页面把当前生成状态同步给宿主；宿主只在已知状态内接受，未知值按 idle 处理。 */
+    @JavascriptInterface
+    fun setGenerationStatus(status: String?): Boolean {
+        val normalized = when (status?.trim()?.lowercase()) {
+            "thinking" -> "thinking"
+            "streaming" -> "streaming"
+            "idle" -> "idle"
+            else -> "idle"
+        }
+        runOnUiThread {
+            applyGenerationStatus(normalized)
+        }
+        return true
     }
 
     /** 返回一次性 JSON 系统状态快照；采集失败字段由宿主采集器标记为不可用。 */
