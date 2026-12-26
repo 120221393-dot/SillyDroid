@@ -764,57 +764,90 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
     color: color-mix(in srgb, var(--sillydroid-theme-primary, var(--SmartThemeQuoteColor)) 82%, var(--SmartThemeBodyColor)) !important;
 }
 
-/* ── 世界书条目编辑框：移动端压缩 ───────────────────────────────
-   手机窄屏下，条目编辑表单里大量极少使用的默认框（Outlet Name / Scan Depth /
-   Case-Sensitive / Whole Words / Group Scoring / Automation ID / Recursion Level /
-   Inclusion Group / Group Weight / Sticky / Cooldown / Delay …）会逐行换行，
-   把「正文 Content」编辑区挤到几乎看不见。
-   这里只在窄屏 + 世界书弹窗内生效：把这些栏位压成紧凑两列，并把空着的
-   折叠/单行字段高度收窄，让 Content 拿到主要空间；功能一个都不删。 */
+/* ── 世界书条目编辑框：移动端可读性修复 ─────────────────────────
+   只做「让每行都清楚是什么」，不重排结构（不换 grid、不改 flex 方向），
+   避免把原布局搅乱。原来难看的三处：
+   1) 字段标签被挤成竖排（「扫描深度」竖写）；
+   2) 同一行的多列控件宽度不齐，看着像错位；
+   3) 正文框被一排小框压得很矮。 */
 @media screen and (max-width: 800px) {
-    #world_popup .world_entry .world_entry_form_control,
-    #world_popup .world_entry .world_entry_thin_controls {
-        min-width: 0;
-        flex: 1 1 calc(50% - 6px) !important;
+
+    /* ① 标签一律横排单行、左对齐、小一号，不竖排不换行 */
+    #world_popup .world_entry_form_control > small,
+    #world_popup .world_entry_form_control > label > small,
+    #world_popup .world_entry_form_control > label {
+        writing-mode: horizontal-tb !important;
+        text-orientation: mixed !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow: visible !important;
+        text-align: left !important;
+        line-height: 1.25 !important;
+        font-size: 0.72em !important;
+        margin: 0 0 1px !important;
+        min-width: 0 !important;
     }
 
-    /* 一次排两列，避免每个框独占一行 */
-    #world_popup .world_entry .flex-container.wide100p:has(.world_entry_form_control),
-    #world_popup .world_entry .flex-container.wide100p:has(.world_entry_thin_controls) {
-        display: flex !important;
-        flex-flow: row wrap !important;
-        align-items: flex-end !important;
-        gap: 4px 6px !important;
+    /* ② 同一字段块里的控件统一整宽 + 等高，不再忽宽忽窄 */
+    #world_popup .world_entry_form_control > :is(input, select, textarea) {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
     }
 
-    /* 标签行压成一行小字，去掉每个小标题上下的空白 */
-    #world_popup .world_entry .world_entry_form_control > small,
-    #world_popup .world_entry .world_entry_form_control > label > small {
-        margin: 0 !important;
-        line-height: 1.1 !important;
-        font-size: 0.78em !important;
-    }
-
-    /* 输入控件别再被主题的 min-height 拉高 */
-    #world_popup .world_entry :is(input.text_pole, select.text_pole) {
+    #world_popup .world_entry_form_control > :is(input.text_pole, select.text_pole) {
         min-height: calc(var(--mainFontSize, 15px) * 1.55) !important;
-        padding-block: 2px !important;
+        padding: 2px 6px !important;
     }
 
-    /* 正文编辑区给回主空间：占满整行且默认高一些 */
-    #world_popup .world_entry .WIEntryContentAndMemo,
-    #world_popup .world_entry .WIEntryContentAndMemo .world_entry_thin_controls {
+    /* ③ 一行里并排的多个字段：等分宽度，避免一个宽一个窄 */
+    #world_popup .flex-container > .world_entry_form_control {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+    }
+
+    /* ④ 正文区独占整行（contentAndCharFilterBlock 原本是 flex:2 的半行），
+       否则它会被旁边字段挤成半屏宽、文字贴着边换行 */
+    #world_popup .world_entry_thin_controls[name="contentAndCharFilterBlock"] {
         flex: 1 1 100% !important;
         width: 100% !important;
+        display: block !important;
     }
 
-    #world_popup .world_entry textarea[name="content"] {
-        min-height: 42vh !important;
-    }
-
-    /* 关键词 / 过滤词 两个多选框也占整行，别和 Logic 挤在一起 */
-    #world_popup .world_entry .keyprimary,
-    #world_popup .world_entry .keysecondary {
+    #world_popup .world_entry_thin_controls[name="contentAndCharFilterBlock"] > .world_entry_form_control {
         flex: 1 1 100% !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    #world_popup .world_entry_thin_controls[name="contentAndCharFilterBlock"] > .world_entry_form_control > label {
+        width: 100% !important;
+        flex: 0 0 auto !important;
+    }
+
+    /* 正文编辑区给足高度，不再被上面的小框压扁 */
+    #world_popup textarea[name="content"] {
+        min-height: 44vh !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    /* ⑤ 关键词/过滤词两个多选框太窄会只剩一个「井」字，给到半屏以上 */
+    #world_popup .world_entry_form_control.keyprimary,
+    #world_popup .world_entry_form_control.keysecondary {
+        flex: 1 1 46% !important;
+    }
+
+    /* ⑥ 复选框一行一个太占位，两列排（只在「不可递归」那组里） */
+    #world_popup .world_entry_form_control > label > small > span > .flex-container {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 2px 10px !important;
+    }
+
+    #world_popup .checkbox > span {
+        font-size: 0.72em !important;
+        line-height: 1.25 !important;
     }
 }
