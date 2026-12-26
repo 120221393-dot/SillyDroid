@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="bootstrap_settings_title">SillyDroid设置</string>
+    <string name="bootstrap_settings_title">心栈设置</string>
     <string name="bootstrap_settings_actions_title">常用操作</string>
     <string name="bootstrap_settings_tab_data">APP设置</string>
     <string name="bootstrap_settings_tab_settings">酒馆设置</string>
@@ -9,7 +9,7 @@
     <string name="bootstrap_settings_tab_terminal">终端</string>
     <string name="bootstrap_settings_tab_host">宿主</string>
     <string name="bootstrap_settings_host_keepalive_title">后台保活</string>
-    <string name="bootstrap_settings_host_keepalive_summary">切换到后台等待任务时，为避免被系统省电策略收口：请把 SillyDroid 加入电池优化白名单，并在系统里允许后台活动。</string>
+    <string name="bootstrap_settings_host_keepalive_summary">切换到后台等待任务时，为避免被系统省电策略收口：请把 心栈 加入电池优化白名单，并在系统里允许后台活动。</string>
     <string name="bootstrap_settings_host_battery_action">打开电池优化白名单设置</string>
     <string name="bootstrap_settings_host_battery_summary">打开应用详情页后，系统设置 → 电池 → 选“不受限制”。</string>
     <string name="bootstrap_settings_host_server_plugins_title">服务端插件（后端插件）</string>
@@ -92,7 +92,7 @@
     <string name="bootstrap_settings_about_summary">这里集中显示当前宿主说明、版本信息和应用更新入口，主界面不再单独保留更新按钮。</string>
     <string name="bootstrap_settings_about_github">打开 GitHub 项目主页</string>
     <string name="bootstrap_settings_about_info_title">应用信息</string>
-    <string name="bootstrap_settings_about_info_body">SillyDroid 宿主负责在本机启动 Tavern 服务、管理扩展和执行完整数据迁移。关于页会集中展示宿主信息、运行时来源和更新状态，不会直接改动当前 Tavern 配置。</string>
+    <string name="bootstrap_settings_about_info_body">心栈 宿主负责在本机启动 Tavern 服务、管理扩展和执行完整数据迁移。关于页会集中展示宿主信息、运行时来源和更新状态，不会直接改动当前 Tavern 配置。</string>
     <string name="bootstrap_settings_about_crash_upload_title">帮助改进崩溃诊断</string>
     <string name="bootstrap_settings_about_crash_upload_summary">开启后，遇到闪退、页面突然刷新或卡住时，帮助我们更快修好问题。不会主动上传聊天、角色卡、相册图片或 API Key 🔒</string>
     <string name="bootstrap_settings_about_version_title">版本信息</string>
@@ -408,15 +408,15 @@ Linux/Termux 结构：根目录为 config、data、plugins、public；第三方�
     <string name="bootstrap_settings_guide_skip">跳过</string>
     <string name="bootstrap_settings_guide_open_now">现在打开</string>
     <string name="bootstrap_settings_mt_guide_title">用 MT 打开酒馆数据</string>
-    <string name="bootstrap_settings_mt_guide_summary">首次使用需要先在 MT 里添加 SillyDroid 提供的“酒馆数据”目录。授权只能由 MT 自己完成，SillyDroid 会在引导后尝试直达。</string>
+    <string name="bootstrap_settings_mt_guide_summary">首次使用需要先在 MT 里添加 心栈 提供的“酒馆数据”目录。授权只能由 MT 自己完成，心栈 会在引导后尝试直达。</string>
     <string name="bootstrap_settings_mt_guide_step_1_title">在 MT 添加本地存储</string>
     <string name="bootstrap_settings_mt_guide_step_1_summary">打开 MT 侧边栏右上角菜单，选择“添加本地存储”。这是让 MT 自己申请访问酒馆数据的入口。</string>
     <string name="bootstrap_settings_mt_guide_step_2_title">选择“酒馆数据”</string>
-    <string name="bootstrap_settings_mt_guide_step_2_summary">在系统文件选择器里点“酒馆数据”，这是 SillyDroid 暴露给外部管理器的专用目录。</string>
+    <string name="bootstrap_settings_mt_guide_step_2_summary">在系统文件选择器里点“酒馆数据”，这是 心栈 暴露给外部管理器的专用目录。</string>
     <string name="bootstrap_settings_mt_guide_step_3_title">确认使用此文件夹</string>
     <string name="bootstrap_settings_mt_guide_step_3_summary">进入后确认能看到 config、data、extensions、plugins 等目录，再点底部“使用此文件夹”。</string>
     <string name="bootstrap_settings_mt_guide_step_4_title">允许 MT 访问</string>
-    <string name="bootstrap_settings_mt_guide_step_4_summary">系统会询问是否允许 MT 管理器访问酒馆数据，请点“允许”。这个授权属于 MT，不属于 SillyDroid。</string>
+    <string name="bootstrap_settings_mt_guide_step_4_summary">系统会询问是否允许 MT 管理器访问酒馆数据，请点“允许”。这个授权属于 MT，不属于 心栈。</string>
     <string name="bootstrap_settings_mt_guide_step_5_title">从 MT 侧边栏进入</string>
     <string name="bootstrap_settings_mt_guide_step_5_summary">授权完成后，MT 侧边栏会出现“酒馆数据”。之后点击“用 MT 打开”会尝试直接进入这个位置。</string>
     <string name="bootstrap_settings_validation_failed">配置校验失败。</string>
