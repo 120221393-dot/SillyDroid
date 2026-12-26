@@ -138,7 +138,7 @@ def site_notes_markdown(release):
     # 站点与 App 只展示用户可读变更说明，过滤 GitHub Release 自动附加的 APK 构建元信息。
     body = assert_string(release.get("body"), "release.body")
     body = re.sub(
-        r"(?ms)^## SillyDroid Android APK[ \t]*\n.*?(?=^## |\Z)",
+        r"(?ms)^## (?:SillyDroid|心栈) Android APK[ \t]*\n.*?(?=^## |\Z)",
         "",
         body,
     )

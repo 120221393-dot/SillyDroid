@@ -1327,42 +1327,59 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingStart="@dimen/sillydroid_panel_padding"
-                        android:paddingTop="@dimen/sillydroid_panel_padding"
-                        android:paddingEnd="@dimen/sillydroid_panel_padding"
-                        android:paddingBottom="@dimen/sillydroid_panel_padding">
+                        android:orientation="vertical">
 
                         <LinearLayout
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingStart="@dimen/sillydroid_panel_padding"
+                            android:paddingTop="@dimen/sillydroid_panel_padding"
+                            android:paddingEnd="@dimen/sillydroid_panel_padding"
+                            android:paddingBottom="@dimen/sillydroid_space_md">
 
-                            <TextView
-                                style="@style/TextAppearance.SillyDroid.SettingsCardTitle"
-                                android:layout_width="match_parent"
+                            <LinearLayout
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:text="@string/bootstrap_settings_host_server_plugins_title"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textStyle="bold" />
+                                android:layout_weight="1"
+                                android:orientation="vertical">
 
-                            <TextView
-                                style="@style/TextAppearance.SillyDroid.SettingsBody"
-                                android:layout_width="match_parent"
+                                <TextView
+                                    style="@style/TextAppearance.SillyDroid.SettingsCardTitle"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/bootstrap_settings_host_server_plugins_title"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    style="@style/TextAppearance.SillyDroid.SettingsBody"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/sillydroid_space_xs_half"
+                                    android:text="@string/bootstrap_settings_host_server_plugins_summary"
+                                    android:textColor="?attr/colorOnSurfaceVariant" />
+                            </LinearLayout>
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/bootstrapSettingsHostServerPluginsSwitch"
+                                style="@style/Widget.SillyDroid.SettingsSwitch"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/sillydroid_space_xs_half"
-                                android:text="@string/bootstrap_settings_host_server_plugins_summary"
-                                android:textColor="?attr/colorOnSurfaceVariant" />
+                                android:layout_marginStart="@dimen/sillydroid_space_md" />
                         </LinearLayout>
 
-                        <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/bootstrapSettingsHostServerPluginsSwitch"
-                            style="@style/Widget.SillyDroid.SettingsSwitch"
-                            android:layout_width="wrap_content"
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/bootstrapSettingsHostSaveButton"
+                            style="@style/Widget.SillyDroid.SettingsButton"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/sillydroid_space_md" />
+                            android:layout_marginStart="@dimen/sillydroid_panel_padding"
+                            android:layout_marginEnd="@dimen/sillydroid_panel_padding"
+                            android:layout_marginBottom="@dimen/sillydroid_panel_padding"
+                            android:minHeight="@dimen/sillydroid_control_min_height"
+                            android:text="保存并启动（重启服务后生效）" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

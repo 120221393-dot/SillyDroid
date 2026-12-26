@@ -898,7 +898,7 @@ jobs:
             previous_release_tag="$candidate_tag"
             break
           done < <(
-            git tag --list "sillydroid-v*-${tavern_tag}-${build_type}" |
+            git tag --list "xinzhan-v*-${tavern_tag}*" |
               sort -V -r
           )
 
@@ -931,7 +931,7 @@ jobs:
             fi
 
             echo
-            echo '## SillyDroid Android APK'
+            echo '## 心栈 Android APK'
             echo
             echo '- Host version: ${{ needs.plan.outputs.host_version }}'
             echo '- Upstream repo: 120221393-dot/SillyTavern'

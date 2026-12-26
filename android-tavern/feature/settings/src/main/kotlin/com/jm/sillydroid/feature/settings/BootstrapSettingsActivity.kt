@@ -199,6 +199,7 @@ class BootstrapSettingsActivity : AppCompatActivity() {
     private lateinit var hostUpdateButton: MaterialButton
     private lateinit var hostUpdateCoordinator: AppUpdateCoordinator
     private lateinit var hostServerPluginsSwitch: MaterialSwitch
+    private lateinit var hostSaveButton: MaterialButton
     private lateinit var sectionContainer: LinearLayout
     private lateinit var configPathView: TextView
     private lateinit var warningView: TextView
@@ -490,6 +491,7 @@ class BootstrapSettingsActivity : AppCompatActivity() {
         hostUpdateStatusView = findViewById(R.id.bootstrapSettingsHostUpdateStatus)
         hostUpdateButton = findViewById(R.id.bootstrapSettingsHostUpdateButton)
         hostServerPluginsSwitch = findViewById(R.id.bootstrapSettingsHostServerPluginsSwitch)
+        hostSaveButton = findViewById(R.id.bootstrapSettingsHostSaveButton)
         sectionContainer = findViewById(R.id.bootstrapSettingsSectionContainer)
         configPathView = findViewById(R.id.bootstrapSettingsConfigPath)
         warningView = findViewById(R.id.bootstrapSettingsWarning)
@@ -564,7 +566,8 @@ class BootstrapSettingsActivity : AppCompatActivity() {
                 aboutGithubButton,
                 hostUpdateButton,
                 hostBatteryButton,
-                hostServerPluginsSwitch
+                hostServerPluginsSwitch,
+                hostSaveButton
             ),
             onTabChanged = { tab ->
                 settingsActivityViewModel.selectTab(tab)
@@ -639,6 +642,12 @@ class BootstrapSettingsActivity : AppCompatActivity() {
                 return@setOnCheckedChangeListener
             }
             settingsCoordinator.applyProgrammaticValues(mapOf("enableServerPlugins" to isChecked))
+        }
+        hostSaveButton.setOnClickListener {
+            if (!this::settingsCoordinator.isInitialized) {
+                return@setOnClickListener
+            }
+            settingsCoordinator.saveAndStart()
         }
         hostUpdateCoordinator = AppUpdateCoordinator(
             activity = this,
@@ -1016,15 +1025,32 @@ class BootstrapSettingsActivity : AppCompatActivity() {
         hostServerPluginsSwitch.isChecked = values["enableServerPlugins"] as? Boolean == true
     }
 
-    /** 打开系统应用详情页，方便用户把 SillyDroid 加入电池优化白名单（系统里：电池 → 不受限制）。 */
+    /**
+     * 打开「忽略电池优化」开关页（系统设置 → 电池 → 优化无限制）。
+     * 旧实现误用了 ACTION_MANAGE_UNKNOWN_APP_SOURCES，那是“允许安装未知应用”页面。
+     */
     private fun openAppDetailsForBatteryWhitelist() {
-        launchExternalActivityWithFloatingBrowserSuppression(
-            reason = "settings_host_battery_whitelist",
-            intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
-                data = android.net.Uri.parse("package:${applicationContext.packageName}")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-        )
+        val packageUri = android.net.Uri.parse("package:${applicationContext.packageName}")
+        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        val canRequestIgnore = runCatching {
+            intent.resolveActivity(packageManager) != null
+        }.getOrDefault(false)
+        if (canRequestIgnore) {
+            launchExternalActivityWithFloatingBrowserSuppression(
+                reason = "settings_host_battery_whitelist",
+                intent = intent
+            )
+        } else {
+            // 个别 ROM 不提供该 intent，退回应用详情页手动找「电池」项。
+            launchExternalActivityWithFloatingBrowserSuppression(
+                reason = "settings_host_battery_whitelist_fallback",
+                intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
+        }
     }
 
     /** 打开外部 Activity 时复用同一抑制策略，避免系统页面上方出现浏览器悬浮球。 */
