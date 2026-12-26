@@ -763,3 +763,58 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
     box-shadow: none !important;
     color: color-mix(in srgb, var(--sillydroid-theme-primary, var(--SmartThemeQuoteColor)) 82%, var(--SmartThemeBodyColor)) !important;
 }
+
+/* ── 世界书条目编辑框：移动端压缩 ───────────────────────────────
+   手机窄屏下，条目编辑表单里大量极少使用的默认框（Outlet Name / Scan Depth /
+   Case-Sensitive / Whole Words / Group Scoring / Automation ID / Recursion Level /
+   Inclusion Group / Group Weight / Sticky / Cooldown / Delay …）会逐行换行，
+   把「正文 Content」编辑区挤到几乎看不见。
+   这里只在窄屏 + 世界书弹窗内生效：把这些栏位压成紧凑两列，并把空着的
+   折叠/单行字段高度收窄，让 Content 拿到主要空间；功能一个都不删。 */
+@media screen and (max-width: 800px) {
+    #world_popup .world_entry .world_entry_form_control,
+    #world_popup .world_entry .world_entry_thin_controls {
+        min-width: 0;
+        flex: 1 1 calc(50% - 6px) !important;
+    }
+
+    /* 一次排两列，避免每个框独占一行 */
+    #world_popup .world_entry .flex-container.wide100p:has(.world_entry_form_control),
+    #world_popup .world_entry .flex-container.wide100p:has(.world_entry_thin_controls) {
+        display: flex !important;
+        flex-flow: row wrap !important;
+        align-items: flex-end !important;
+        gap: 4px 6px !important;
+    }
+
+    /* 标签行压成一行小字，去掉每个小标题上下的空白 */
+    #world_popup .world_entry .world_entry_form_control > small,
+    #world_popup .world_entry .world_entry_form_control > label > small {
+        margin: 0 !important;
+        line-height: 1.1 !important;
+        font-size: 0.78em !important;
+    }
+
+    /* 输入控件别再被主题的 min-height 拉高 */
+    #world_popup .world_entry :is(input.text_pole, select.text_pole) {
+        min-height: calc(var(--mainFontSize, 15px) * 1.55) !important;
+        padding-block: 2px !important;
+    }
+
+    /* 正文编辑区给回主空间：占满整行且默认高一些 */
+    #world_popup .world_entry .WIEntryContentAndMemo,
+    #world_popup .world_entry .WIEntryContentAndMemo .world_entry_thin_controls {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+
+    #world_popup .world_entry textarea[name="content"] {
+        min-height: 42vh !important;
+    }
+
+    /* 关键词 / 过滤词 两个多选框也占整行，别和 Logic 挤在一起 */
+    #world_popup .world_entry .keyprimary,
+    #world_popup .world_entry .keysecondary {
+        flex: 1 1 100% !important;
+    }
+}
