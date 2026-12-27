@@ -763,3 +763,55 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
     box-shadow: none !important;
     color: color-mix(in srgb, var(--sillydroid-theme-primary, var(--SmartThemeQuoteColor)) 82%, var(--SmartThemeBodyColor)) !important;
 }
+
+/* ── 世界书条目编辑：折叠其他设置 ── */
+/* 正文块提出来后独占整行，不再和关键词/扫描深度挤在同一个 flex 行里 */
+#world_popup .sillydroid-host-wb-content {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    margin-bottom: 8px;
+}
+
+/* 折叠开关：仿原生抽屉头部（图标 + 文字） */
+.sillydroid-host-wb-fold {
+    display: block;
+    width: 100%;
+}
+
+.sillydroid-host-wb-fold-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--SmartThemePrimaryColor) 14%, transparent);
+    color: var(--SmartThemeBodyColor);
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.sillydroid-host-wb-fold-toggle:active {
+    opacity: 0.8;
+}
+
+/* 给开关前面加一个 chevron 图标，展开时旋转 */
+.sillydroid-host-wb-fold-toggle::before {
+    content: '\2304';
+    font-size: 0.7rem;
+    transition: transform 0.15s ease;
+}
+
+.sillydroid-host-wb-fold-toggle[aria-expanded='true']::before {
+    transform: rotate(90deg);
+}
+
+.sillydroid-host-wb-fold-body {
+    margin-top: 6px;
+}
