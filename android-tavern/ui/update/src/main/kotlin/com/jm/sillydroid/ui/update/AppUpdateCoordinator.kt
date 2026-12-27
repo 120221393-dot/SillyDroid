@@ -586,4 +586,12 @@ class AppUpdateCoordinator(
             activity.startService(intent)
         }
     }
+
+    fun forceReinstall(downloadState: AppDownloadState) {
+        clearDownloadState(removeDownload = true)
+        appUpdateRepository.clearAvailableRelease()
+        activity.lifecycleScope.launch {
+            checkForUpdates(silent = false)
+        }
+    }
 }
