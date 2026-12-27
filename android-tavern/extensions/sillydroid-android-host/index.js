@@ -2427,93 +2427,6 @@ function ensureAndroidMultipleSelect2() {
 }
 
 
-// ── 世界书条目编辑框：折叠「其他设置」──
-// 手机上 .world_entry_edit 默认 display:contents，里面 5 个 flex 行会把
-// 正文框（contentAndCharFilterBlock）和关键词、扫描深度等挤在一起。
-// 这里把正文单独提出来放最前，其余设置包进一个可折叠容器。
-// 注意：只改 DOM 结构，不碰任何控件的 class/id/name，
-// 世界书 JS 对控件的 jQuery 事件绑定随节点一起搬移，不会失效。
-const worldBookFoldObserverId = 'sillydroidWorldBookFoldObserved';
-
-function foldWorldBookEntryEdit(editEl) {
-    if (editEl.__sillydroidWorldBookFoldDone) return;
-    if (editEl.closest('#entry_edit_template')) return; // 跳过未使用的模板原件
-
-    const contentBlock = editEl.querySelector('[name="contentAndCharFilterBlock"]');
-    if (!contentBlock) {
-        // 找不到正文块就不动，避免把布局搞得更乱
-        editEl.__sillydroidWorldBookFoldDone = true;
-        return;
-    }
-
-    // 1. 正文提到最前，脱离原来的 flex 行（它原来和关键词、扫描深度等并列，被压成半宽）
-    editEl.prepend(contentBlock);
-    contentBlock.classList.add('sillydroid-host-wb-content');
-
-    // 2. 其余设置节点包进折叠容器
-    const body = document.createElement('div');
-    body.className = 'sillydroid-host-wb-fold-body';
-
-    while (editEl.lastElementChild && editEl.lastElementChild !== contentBlock) {
-        body.prepend(editEl.lastElementChild);
-    }
-
-    // 3. 折叠开关
-    const fold = document.createElement('div');
-    fold.className = 'sillydroid-host-wb-fold';
-
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'sillydroid-host-wb-fold-toggle';
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.textContent = '展开设置';
-
-    toggle.addEventListener('click', () => {
-        const open = body.style.display !== 'none';
-        body.style.display = open ? 'none' : '';
-        toggle.textContent = `${open ? '展开设置' : '收起设置'}${count > 0 ? `（${count}）` : ''}`;
-        toggle.setAttribute('aria-expanded', String(!open));
-    });
-
-    fold.append(toggle, body);
-    editEl.append(fold);
-
-    // 默认折叠；正文留在最前。
-    // count 必须在 fold 挂回 DOM 之后统计，否则 querySelectorAll
-    // 查不到尚未 append 的 body 里的控件，按钮会显示错误的项数。
-    // 只统计折叠体内的设置项，正文框不算
-    const count = body.querySelectorAll('.world_entry_form_control').length;
-    toggle.textContent = `展开设置${count > 0 ? `（${count}）` : ''}`;
-    body.style.display = 'none';
-    editEl.__sillydroidWorldBookFoldDone = true;
-}
-
-function observeWorldBookEntryEdit() {
-    if (document.documentElement.dataset[worldBookFoldObserverId]) return;
-    if (!document.body) {
-        window.setTimeout(observeWorldBookEntryEdit, 100);
-        return;
-    }
-    document.documentElement.dataset[worldBookFoldObserverId] = 'true';
-
-    const tryFold = node => {
-        const target = node.nodeType === 1
-            ? (node.matches?.('.world_entry_edit') ? node : node.querySelector?.('.world_entry_edit'))
-            : null;
-        if (target) foldWorldBookEntryEdit(target);
-    };
-
-    const observer = new MutationObserver(mutations => {
-        for (const mutation of mutations) {
-            for (const node of mutation.addedNodes) tryFold(node);
-        }
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    // 保险：如果世界书条目编辑框在扩展激活前就已存在，立即折叠一次
-    document.querySelectorAll('.world_entry_edit').forEach(foldWorldBookEntryEdit);
-}
-
 function observeAndroidMultipleSelect2() {
     if (!shouldUnifyAndroidMultipleSelect() || !isAndroidTouchEnvironment() || document.documentElement.dataset[worldInfoSelect2ObserverId]) {
         return;
@@ -2854,7 +2767,6 @@ async function init() {
     syncMessageAlertListener();
     applyThemeState();
     observeAndroidMultipleSelect2();
-    observeWorldBookEntryEdit();
     await ensureSettingsPanel();
 }
 
