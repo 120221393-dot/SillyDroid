@@ -2427,59 +2427,78 @@ function ensureAndroidMultipleSelect2() {
 }
 
 
-// ── 世界书条目编辑框：移动端三层分区与折叠（仅在窄屏生效）──
-// 目标：
-// 1. 保留「主要关键字 + 逻辑/可选过滤器」直接在内容框上方；
-// 2. 把内容框顶部的 4 个递归复选框和最底部的「选择性/使用概率/添加备忘录」移到内容下方单独折叠（「开关与递归设置」）；
-// 3. 把低频参数（扫描深度/大小写/完整单词/组评分/自动化ID/包含组/权重/黏性冷却/角色过滤/生成触发器）收进「高级与过滤设置」折叠栏；
-// 4. 只搬移 DOM 节点，不改控件 class/id/name，ST 的 jQuery 事件绑定随节点搬移不失效。
+// ── 世界书条目编辑框：移动端三层分区 + 底部一排三抽屉（仅在窄屏生效）──
+// 1. 顶栏由 CSS 排成：操作与状态圆点行 -> 条目名独立行 -> 「位置 / 顺序 / 深度 / 触发%」同一排；
+// 2. 核心区：主要关键字 + 逻辑/可选过滤器 紧贴在内容框上方；
+// 3. 底部三个折叠项（「开关递归」「高级过滤」「匹配来源」）排成同一排 3 个抽屉按钮，
+//    点击哪个就在这排抽屉正下方展开对应面板，再点则收起；
+// 4. 只搬移 DOM 节点，不改写任何业务控件的 name/id/class，ST 原生 jQuery 事件完全保留。
 const worldBookLayoutObserverId = 'sillydroidWorldBookLayoutObserved';
 
-function createWorldBookDrawer(title, count, initialOpen = false) {
-    const wrap = document.createElement('div');
-    wrap.className = 'inline-drawer wide100p flexFlowColumn sillydroid-host-wb-drawer';
+function createWorldBookTabBar(tabsSpec) {
+    const container = document.createElement('div');
+    container.className = 'sillydroid-host-wb-tabs';
 
-    // 注意：刻意不加 inline-drawer-toggle 类，避免与 ST 全局抽屉脚本重复触发切换；
-    // 外观通过 inline-drawer-header + userSettingsInnerExpandable + sillydroid-host-wb-drawer-toggle 保持与原生「额外匹配来源」一致。
-    const toggle = document.createElement('div');
-    toggle.className = 'inline-drawer-header inline-drawer-header-pointer userSettingsInnerExpandable sillydroid-host-wb-drawer-toggle';
-    toggle.setAttribute('role', 'button');
-    toggle.setAttribute('tabindex', '0');
-    toggle.setAttribute('aria-expanded', String(initialOpen));
+    const bar = document.createElement('div');
+    bar.className = 'sillydroid-host-wb-tab-bar';
+    bar.setAttribute('role', 'tablist');
 
-    const strong = document.createElement('strong');
-    strong.textContent = count > 0 ? `${title}（${count}）` : title;
+    const panelsWrap = document.createElement('div');
+    panelsWrap.className = 'sillydroid-host-wb-tab-panels';
 
-    const icon = document.createElement('div');
-    icon.className = `fa-solid ${initialOpen ? 'fa-circle-chevron-up up' : 'fa-circle-chevron-down down'} inline-drawer-icon`;
+    let activeKey = null;
+    const entries = new Map();
 
-    toggle.append(strong, icon);
-
-    const body = document.createElement('div');
-    body.className = 'inline-drawer-content flex-container flexFlowColumn flexGap10 paddingBottom5px sillydroid-host-wb-drawer-body';
-    body.style.display = initialOpen ? 'flex' : 'none';
-
-    const setOpen = open => {
-        body.style.display = open ? 'flex' : 'none';
-        toggle.setAttribute('aria-expanded', String(open));
-        icon.className = `fa-solid ${open ? 'fa-circle-chevron-up up' : 'fa-circle-chevron-down down'} inline-drawer-icon`;
+    const setActive = nextKey => {
+        activeKey = activeKey === nextKey ? null : nextKey;
+        for (const [key, entry] of entries.entries()) {
+            const isOpen = key === activeKey;
+            entry.btn.classList.toggle('is-active', isOpen);
+            entry.btn.setAttribute('aria-expanded', String(isOpen));
+            entry.icon.className = `fa-solid ${isOpen ? 'fa-chevron-up' : 'fa-chevron-down'} sillydroid-host-wb-tab-chevron`;
+            entry.panel.style.display = isOpen ? 'flex' : 'none';
+        }
+        panelsWrap.style.display = activeKey ? 'block' : 'none';
     };
 
-    toggle.addEventListener('click', event => {
-        event.preventDefault();
-        event.stopPropagation();
-        setOpen(body.style.display === 'none');
-    });
-    toggle.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
+    for (const spec of tabsSpec) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sillydroid-host-wb-tab-btn';
+        btn.dataset.wbTab = spec.key;
+        btn.setAttribute('aria-expanded', 'false');
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'sillydroid-host-wb-tab-label';
+        titleSpan.textContent = spec.title;
+
+        const icon = document.createElement('i');
+        icon.className = 'fa-solid fa-chevron-down sillydroid-host-wb-tab-chevron';
+        icon.setAttribute('aria-hidden', 'true');
+
+        btn.append(titleSpan, icon);
+
+        const panel = document.createElement('div');
+        panel.className = `sillydroid-host-wb-tab-panel sillydroid-host-wb-tab-panel--${spec.key}`;
+        panel.style.display = 'none';
+        for (const node of spec.nodes) {
+            panel.append(node);
+        }
+
+        btn.addEventListener('click', event => {
             event.preventDefault();
             event.stopPropagation();
-            setOpen(body.style.display === 'none');
-        }
-    });
+            setActive(spec.key);
+        });
 
-    wrap.append(toggle, body);
-    return { wrap, body, toggle };
+        bar.append(btn);
+        panelsWrap.append(panel);
+        entries.set(spec.key, { btn, icon, panel });
+    }
+
+    panelsWrap.style.display = 'none';
+    container.append(bar, panelsWrap);
+    return container;
 }
 
 function organizeWorldBookEntryEdit(editEl) {
@@ -2503,10 +2522,10 @@ function organizeWorldBookEntryEdit(editEl) {
 
     editEl.dataset.sillydroidWbOrganized = 'true';
 
-    // 1) 把正文标题上方的 4 个递归复选框容器抽出来，只保留「内容 [⛶] + (Tokens/UID)」
+    // 把正文标题上方的 4 个递归复选框容器抽出来，正文上方只留清爽的「内容 [⛶] + (Tokens/UID)」
     const recursionBox = contentBlock.querySelector('label > small > span.flex-container > div.flex-container');
 
-    // 2) 核心区 row0：只放「主要关键字+逻辑/过滤」->「内容正文」->「备注」
+    // 核心区 row0：主要关键字 + 逻辑/可选过滤器 -> 内容正文 -> 备忘录
     if (keywordsBlock && keywordsBlock.parentElement !== row0) {
         row0.prepend(keywordsBlock);
     }
@@ -2517,64 +2536,46 @@ function organizeWorldBookEntryEdit(editEl) {
         contentBlock.after(commentContainer);
     }
 
-    // 3) 独立折叠栏①：开关与递归设置（原内容底部 3 个开关 + 原内容顶部 4 个递归选项）
-    const switchItems = [];
+    // 底部一排三个并列抽屉：点开哪个在正下方展开哪个
+    const tabsSpec = [];
+
+    const switchNodes = [];
     if (bottomControls) {
         bottomControls.classList.add('sillydroid-host-wb-bottom-controls');
-        switchItems.push(bottomControls);
+        switchNodes.push(bottomControls);
     }
     if (recursionBox) {
         recursionBox.classList.add('sillydroid-host-wb-recursion-grid');
-        switchItems.push(recursionBox);
+        switchNodes.push(recursionBox);
+    }
+    if (switchNodes.length > 0) {
+        tabsSpec.push({ key: 'switches', title: '开关递归', nodes: switchNodes });
     }
 
-    let switchDrawer = null;
-    if (switchItems.length > 0) {
-        const switchCount = switchItems.reduce(
-            (sum, el) => sum + el.querySelectorAll('input[type="checkbox"]').length,
-            0,
-        );
-        switchDrawer = createWorldBookDrawer('开关与递归设置', switchCount, false);
-        for (const item of switchItems) {
-            switchDrawer.body.append(item);
-        }
-    }
-
-    // 4) 独立折叠栏②：高级与过滤设置（扫描深度/大小写/完整单词/组评分/自动化ID/包含组/权重黏性冷却延迟/角色过滤/生成触发器）
-    const advancedItems = [];
+    const advancedNodes = [];
     if (overridesBlock) {
-        advancedItems.push(overridesBlock);
+        advancedNodes.push(overridesBlock);
     }
     for (const row of extraRows) {
-        advancedItems.push(row);
+        advancedNodes.push(row);
+    }
+    if (advancedNodes.length > 0) {
+        tabsSpec.push({ key: 'advanced', title: '高级过滤', nodes: advancedNodes });
     }
 
-    let advancedDrawer = null;
-    if (advancedItems.length > 0) {
-        const advCount = advancedItems.reduce(
-            (sum, el) => sum + el.querySelectorAll('input:not([type="checkbox"]), select, textarea').length,
-            0,
-        );
-        advancedDrawer = createWorldBookDrawer('高级与过滤设置', advCount, false);
-        for (const item of advancedItems) {
-            advancedDrawer.body.append(item);
+    if (additionalDrawer) {
+        const additionalContent = additionalDrawer.querySelector(':scope > .inline-drawer-content');
+        if (additionalContent instanceof HTMLElement) {
+            additionalContent.style.display = '';
+            additionalContent.classList.add('sillydroid-host-wb-sources-grid');
+            tabsSpec.push({ key: 'sources', title: '匹配来源', nodes: [additionalContent] });
+            additionalDrawer.remove();
         }
     }
 
-    // 5) 按顺序放回 editEl：核心区 -> 开关与递归（折叠）-> 高级与过滤（折叠）-> 额外匹配来源（原生折叠）
-    if (switchDrawer) {
-        if (additionalDrawer) {
-            editEl.insertBefore(switchDrawer.wrap, additionalDrawer);
-        } else {
-            editEl.append(switchDrawer.wrap);
-        }
-    }
-    if (advancedDrawer) {
-        if (additionalDrawer) {
-            editEl.insertBefore(advancedDrawer.wrap, additionalDrawer);
-        } else {
-            editEl.append(advancedDrawer.wrap);
-        }
+    if (tabsSpec.length > 0) {
+        const tabBar = createWorldBookTabBar(tabsSpec);
+        editEl.append(tabBar);
     }
 }
 
@@ -2613,7 +2614,6 @@ function observeWorldBookEntryEdit() {
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
-    // 双保险：点击展开条目抽屉时再补扫一次（异步渲染也不漏）
     document.addEventListener('click', event => {
         const target = event.target instanceof Element ? event.target : null;
         if (target?.closest('#world_popup .world_entry .inline-drawer-toggle')) {

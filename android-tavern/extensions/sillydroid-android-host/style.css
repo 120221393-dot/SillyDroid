@@ -764,25 +764,25 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
     color: color-mix(in srgb, var(--sillydroid-theme-primary, var(--SmartThemeQuoteColor)) 82%, var(--SmartThemeBodyColor)) !important;
 }
 
-/* ── 世界书条目编辑：手机端重排（顶栏条目名独立行 + 位置全宽 + 正文上方关键字 + 双折叠栏）──
+/* ── 世界书条目编辑：手机端重排（顶栏位置/顺序/深度/触发同一排 + 正文上方关键字 + 一排三抽屉）──
    作用域严格限定在 #world_popup 内，只在窄屏生效。 */
 @media screen and (max-width: 800px) {
 
-    /* 尊重 ST 原生隐藏类，避免隐藏辅助提示（如「逗号分隔（必填）」「这个关键词对 AI 的含义」）冒出来 */
+    /* 尊重 ST 原生隐藏类，避免隐藏提示冒出来 */
     #world_popup .displayNone {
         display: none !important;
     }
 
-    /* ---------- 1. 顶栏：操作行 -> 条目名称独立一行 -> 位置全宽 -> 深度/顺序/触发% 三等分 ---------- */
+    /* ---------- 1. 顶栏：操作行 -> 条目名称独立行 -> 位置/顺序/深度/触发% 同一排 ---------- */
     #world_popup .world_entry .inline-drawer-header {
         display: flex !important;
         flex-wrap: wrap !important;
         align-items: center !important;
-        gap: 6px !important;
+        gap: 5px !important;
         padding: 6px !important;
     }
 
-    /* 拆掉中间纯布局壳，让标题、小圆点状态、位置、操作图标直接在同一个 flex 行里按 order 排布 */
+    /* 拆掉中间纯布局壳，让标题、小圆点状态、位置行、操作图标按 order 排布 */
     #world_popup .world_entry .inline-drawer-header > .world_entry_thin_controls,
     #world_popup .world_entry .inline-drawer-header > .world_entry_thin_controls > .flex-container.wide100p,
     #world_popup .world_entry .inline-drawer-header .WIEntryTitleAndStatus {
@@ -811,8 +811,8 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
         flex: 0 0 auto !important;
         width: auto !important;
         min-width: 0 !important;
-        height: 30px !important;
-        min-height: 30px !important;
+        height: 28px !important;
+        min-height: 28px !important;
         margin-inline-end: auto !important;
     }
 
@@ -832,7 +832,7 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
         flex: 0 0 auto !important;
     }
 
-    /* 第 2 行：条目名称独立一行（全宽，不和任何按钮或状态挤在同一行） */
+    /* 第 2 行：条目名称独立一行（全宽） */
     #world_popup .world_entry .inline-drawer-header .WIEntryTitleAndStatus > .flex-container:has(textarea[name="comment"]) {
         order: 10 !important;
         flex: 1 1 100% !important;
@@ -843,65 +843,92 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
 
     #world_popup .world_entry .inline-drawer-header textarea[name="comment"] {
         width: 100% !important;
-        min-height: 36px !important;
+        min-height: 34px !important;
         box-sizing: border-box !important;
         font-weight: 600 !important;
     }
 
-    /* 第 3、4 行：位置（靠边拉长全宽）+ 深度/顺序/触发%（三等分） */
+    /* 第 3 行：位置 + 顺序 + 深度 + 触发% 放在同一排，比例与大小适度精调 */
     #world_popup .WIEnteryHeaderControls {
         order: 20 !important;
         flex: 1 1 100% !important;
         width: 100% !important;
         min-width: 100% !important;
         display: flex !important;
-        flex-wrap: wrap !important;
+        flex-flow: row nowrap !important;
         align-items: flex-end !important;
-        gap: 6px 8px !important;
+        gap: 5px !important;
         margin: 0 !important;
         padding: 0 !important;
+        box-sizing: border-box !important;
     }
 
-    /* 深度 / 顺序 / 触发 %：固定三等分齐平 */
     #world_popup .WIEnteryHeaderControls > .world_entry_form_control {
-        flex: 1 1 0% !important;
         min-width: 0 !important;
         max-width: none !important;
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
         margin: 0 !important;
+        box-sizing: border-box !important;
     }
 
-    /* 位置项独占整行、靠左最边缘、拉长到全宽让字体全部显示 */
+    /* 保持 ST 关闭「使用概率」时隐藏触发% 的行为，其余三项自动平分剩余宽度 */
+    #world_popup .WIEnteryHeaderControls > .probabilityContainer[style*="display: none"] {
+        display: none !important;
+    }
+
+    /* 固定顺序与比例：位置(2.25份) -> 顺序(1份) -> 深度(1份) -> 触发%(1份) */
     #world_popup .WIEnteryHeaderControls > [name="PositionBlock"] {
-        flex: 1 1 100% !important;
-        width: 100% !important;
-        min-width: 100% !important;
-        max-width: 100% !important;
+        order: 1 !important;
+        flex: 2.65 1 0% !important;
+    }
+
+    #world_popup .WIEnteryHeaderControls > .world_entry_form_control:has(> input[name="order"]) {
+        order: 2 !important;
+        flex: 1 1 0% !important;
+    }
+
+    #world_popup .WIEnteryHeaderControls > .world_entry_form_control:has(> input[name="depth"]) {
+        order: 3 !important;
+        flex: 1 1 0% !important;
+    }
+
+    #world_popup .WIEnteryHeaderControls > .probabilityContainer {
+        order: 4 !important;
+        flex: 1 1 0% !important;
     }
 
     #world_popup .WIEnteryHeaderControls .WIEntryHeaderTitleMobile {
         display: block !important;
-        font-size: 12px !important;
-        line-height: 1.5 !important;
+        font-size: 11px !important;
+        line-height: 1.35 !important;
         opacity: 0.78 !important;
         white-space: nowrap !important;
         writing-mode: horizontal-tb !important;
         text-align: left !important;
         margin: 0 0 2px 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
     }
 
-    /* 覆盖 world-info.js 的内联 width: calc(3em + 15px) 与 wideMax100px */
+    /* 紧凑内边距与字号，让位置下拉与 3 个数字框在同一排都清晰完整 */
     #world_popup .WIEnteryHeaderControls select,
     #world_popup .WIEnteryHeaderControls input {
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
-        height: 36px !important;
-        min-height: 36px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        font-size: 12px !important;
+        padding: 2px 4px !important;
         box-sizing: border-box !important;
         margin: 0 !important;
+    }
+
+    #world_popup .WIEnteryHeaderControls input[type="number"] {
+        text-align: center !important;
+        padding-inline: 3px !important;
     }
 
     /* 非 @D 时 ST 会把 depth 设为 disabled + visibility:hidden；改为置灰显示，不留空洞 */
@@ -910,7 +937,7 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
         opacity: 0.38 !important;
     }
 
-    /* ---------- 2. 编辑区与折叠抽屉网格基准 ---------- */
+    /* ---------- 2. 编辑区基准 ---------- */
     #world_popup .world_entry_edit,
     #world_popup .world_entry_edit > .flex-container,
     #world_popup .world_entry_edit [name="keywordsAndLogicBlock"],
@@ -918,12 +945,12 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
     #world_popup .world_entry_edit .flexGap10 {
         flex-wrap: wrap !important;
         align-items: flex-start !important;
-        row-gap: 10px !important;
+        row-gap: 8px !important;
         column-gap: 8px !important;
     }
 
     #world_popup .world_entry_edit > .flex-container {
-        padding-bottom: 6px !important;
+        padding-bottom: 4px !important;
         margin-bottom: 2px !important;
     }
 
@@ -945,7 +972,7 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
         writing-mode: horizontal-tb !important;
         text-orientation: mixed !important;
         font-size: 12px !important;
-        line-height: 1.6 !important;
+        line-height: 1.5 !important;
         opacity: 0.78 !important;
         text-align: left !important;
         margin: 0 0 2px 0 !important;
@@ -961,8 +988,8 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
         width: 100% !important;
         min-width: 0 !important;
         box-sizing: border-box !important;
-        height: 36px !important;
-        min-height: 36px !important;
+        height: 34px !important;
+        min-height: 34px !important;
     }
 
     /* ---------- 4. 关键字区：紧邻正文上方；主要关键字全宽，逻辑 : 可选过滤器 = 1 : 2 ---------- */
@@ -993,7 +1020,7 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
         min-width: 100% !important;
     }
 
-    /* ---------- 5. 正文区：只有「内容 [⛶] + Tokens/UID」一行顶栏 + 全宽大文本框 ---------- */
+    /* ---------- 5. 正文区：顶栏「内容 [⛶] + Tokens/UID」 + 全宽大文本框 ---------- */
     #world_popup .world_entry_edit [name="contentAndCharFilterBlock"] {
         flex: 1 1 100% !important;
         min-width: 100% !important;
@@ -1028,35 +1055,88 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
         width: 100% !important;
         min-width: 100% !important;
         box-sizing: border-box !important;
-        min-height: 38vh !important;
+        min-height: 32vh !important;
         resize: vertical !important;
     }
 
-    /* ---------- 6. 折叠抽屉统一样式 + 「开关与递归设置」内部排版 ---------- */
-    #world_popup .sillydroid-host-wb-drawer {
+    /* ---------- 6. 底部一排三个并列抽屉（点击哪个在下方展开哪个） ---------- */
+    #world_popup .sillydroid-host-wb-tabs {
+        flex: 1 1 100% !important;
         width: 100% !important;
+        min-width: 100% !important;
         margin-top: 6px !important;
+        box-sizing: border-box !important;
     }
 
-    #world_popup .sillydroid-host-wb-drawer-toggle {
+    #world_popup .sillydroid-host-wb-tab-bar {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    #world_popup .sillydroid-host-wb-tab-btn {
         display: flex !important;
         align-items: center !important;
-        justify-content: space-between !important;
+        justify-content: center !important;
+        gap: 5px !important;
         width: 100% !important;
-        box-sizing: border-box !important;
-        min-height: 36px !important;
+        min-width: 0 !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 6px !important;
+        border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 80%, transparent) !important;
+        border-radius: 7px !important;
+        background: color-mix(in srgb, var(--SmartThemeBlurTintColor, #222) 72%, transparent) !important;
+        color: var(--SmartThemeBodyColor) !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        line-height: 1.2 !important;
         white-space: nowrap !important;
         writing-mode: horizontal-tb !important;
-    }
-
-    #world_popup .sillydroid-host-wb-drawer-body {
-        width: 100% !important;
         box-sizing: border-box !important;
-        padding: 8px 4px 4px !important;
-        gap: 10px !important;
+        cursor: pointer !important;
+        opacity: 0.86 !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease !important;
     }
 
-    /* 原底部的 3 个开关（选择性 / 使用概率 / 添加备忘录）：横排对齐 */
+    #world_popup .sillydroid-host-wb-tab-btn.is-active {
+        opacity: 1 !important;
+        border-color: var(--SmartThemeQuoteColor, #8ab4f8) !important;
+        background: color-mix(in srgb, var(--SmartThemeQuoteColor, #8ab4f8) 18%, var(--SmartThemeBlurTintColor, #222)) !important;
+    }
+
+    #world_popup .sillydroid-host-wb-tab-label {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+
+    #world_popup .sillydroid-host-wb-tab-chevron {
+        font-size: 10px !important;
+        opacity: 0.75 !important;
+        flex: 0 0 auto !important;
+    }
+
+    #world_popup .sillydroid-host-wb-tab-panels {
+        width: 100% !important;
+        margin-top: 6px !important;
+        padding: 10px 8px !important;
+        border: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 75%, transparent) !important;
+        border-radius: 8px !important;
+        background: color-mix(in srgb, var(--SmartThemeBlurTintColor, #1e1e22) 55%, transparent) !important;
+        box-sizing: border-box !important;
+    }
+
+    #world_popup .sillydroid-host-wb-tab-panel {
+        width: 100% !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 抽屉 1（开关递归）：3 个基础开关横排 + 4 个递归复选框 2x2 网格 */
     #world_popup .sillydroid-host-wb-bottom-controls {
         flex: 1 1 100% !important;
         width: 100% !important;
@@ -1065,7 +1145,7 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
     #world_popup .sillydroid-host-wb-bottom-controls > div {
         display: flex !important;
         flex-flow: row wrap !important;
-        gap: 8px 16px !important;
+        gap: 8px 14px !important;
         width: 100% !important;
     }
 
@@ -1074,17 +1154,17 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
         align-items: center !important;
         white-space: nowrap !important;
         width: auto !important;
+        font-size: 12px !important;
         margin: 0 !important;
     }
 
-    /* 原内容上方的 4 个递归复选框：2 列栅格，长中文允许折行，绝不重叠 */
     #world_popup .sillydroid-host-wb-recursion-grid {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
         gap: 8px 10px !important;
         width: 100% !important;
         box-sizing: border-box !important;
-        padding-top: 6px !important;
+        padding-top: 8px !important;
         border-top: 1px solid color-mix(in srgb, var(--SmartThemeBorderColor) 55%, transparent) !important;
     }
 
@@ -1105,7 +1185,7 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
         margin: 0 !important;
     }
 
-    /* ---------- 7. 「高级与过滤设置」内部：分组/四等分数字/全宽角色与触发器 ---------- */
+    /* 抽屉 2（高级过滤）：分组/四等分数字/全宽角色与触发器 */
     #world_popup .world_entry_edit .flexGap10 {
         width: 100% !important;
         margin: 0 !important;
@@ -1163,15 +1243,40 @@ html[data-sillydroid-theme] #rightSendForm #send_but:is(:hover, :focus-visible, 
         overflow-y: auto !important;
     }
 
-    #world_popup .world_entry_edit .checkbox input[type="checkbox"],
-    #world_popup .world_entry_edit .checkbox_label input[type="checkbox"] {
-        flex: 0 0 auto !important;
-        margin-right: 4px !important;
+    /* 抽屉 3（匹配来源）：6 个匹配来源复选框 2 列整齐排布 */
+    #world_popup .sillydroid-host-wb-sources-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px 10px !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
     }
 
-    /* ---------- 8. 额外匹配来源抽屉保持 ST 原生横排 ---------- */
-    #world_popup .world_entry_edit .inline-drawer-toggle {
-        white-space: nowrap !important;
+    #world_popup .sillydroid-host-wb-sources-grid > small {
+        display: contents !important;
+    }
+
+    #world_popup .sillydroid-host-wb-sources-grid label.checkbox {
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 12px !important;
+        line-height: 1.35 !important;
+        white-space: normal !important;
         writing-mode: horizontal-tb !important;
+        margin: 0 !important;
+    }
+
+    #world_popup .world_entry_edit .checkbox input[type="checkbox"],
+    #world_popup .world_entry_edit .checkbox_label input[type="checkbox"] {
+        width: auto !important;
+        min-width: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        flex: 0 0 auto !important;
     }
 }
