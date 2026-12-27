@@ -2509,6 +2509,9 @@ function observeWorldBookEntryEdit() {
         }
     });
     observer.observe(document.body, { childList: true, subtree: true });
+
+    // 保险：如果世界书条目编辑框在扩展激活前就已存在，立即折叠一次
+    document.querySelectorAll('.world_entry_edit').forEach(foldWorldBookEntryEdit);
 }
 
 function observeAndroidMultipleSelect2() {
