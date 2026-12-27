@@ -2427,6 +2427,204 @@ function ensureAndroidMultipleSelect2() {
 }
 
 
+// ── 世界书条目编辑框：移动端三层分区与折叠（仅在窄屏生效）──
+// 目标：
+// 1. 保留「主要关键字 + 逻辑/可选过滤器」直接在内容框上方；
+// 2. 把内容框顶部的 4 个递归复选框和最底部的「选择性/使用概率/添加备忘录」移到内容下方单独折叠（「开关与递归设置」）；
+// 3. 把低频参数（扫描深度/大小写/完整单词/组评分/自动化ID/包含组/权重/黏性冷却/角色过滤/生成触发器）收进「高级与过滤设置」折叠栏；
+// 4. 只搬移 DOM 节点，不改控件 class/id/name，ST 的 jQuery 事件绑定随节点搬移不失效。
+const worldBookLayoutObserverId = 'sillydroidWorldBookLayoutObserved';
+
+function createWorldBookDrawer(title, count, initialOpen = false) {
+    const wrap = document.createElement('div');
+    wrap.className = 'inline-drawer wide100p flexFlowColumn sillydroid-host-wb-drawer';
+
+    // 注意：刻意不加 inline-drawer-toggle 类，避免与 ST 全局抽屉脚本重复触发切换；
+    // 外观通过 inline-drawer-header + userSettingsInnerExpandable + sillydroid-host-wb-drawer-toggle 保持与原生「额外匹配来源」一致。
+    const toggle = document.createElement('div');
+    toggle.className = 'inline-drawer-header inline-drawer-header-pointer userSettingsInnerExpandable sillydroid-host-wb-drawer-toggle';
+    toggle.setAttribute('role', 'button');
+    toggle.setAttribute('tabindex', '0');
+    toggle.setAttribute('aria-expanded', String(initialOpen));
+
+    const strong = document.createElement('strong');
+    strong.textContent = count > 0 ? `${title}（${count}）` : title;
+
+    const icon = document.createElement('div');
+    icon.className = `fa-solid ${initialOpen ? 'fa-circle-chevron-up up' : 'fa-circle-chevron-down down'} inline-drawer-icon`;
+
+    toggle.append(strong, icon);
+
+    const body = document.createElement('div');
+    body.className = 'inline-drawer-content flex-container flexFlowColumn flexGap10 paddingBottom5px sillydroid-host-wb-drawer-body';
+    body.style.display = initialOpen ? 'flex' : 'none';
+
+    const setOpen = open => {
+        body.style.display = open ? 'flex' : 'none';
+        toggle.setAttribute('aria-expanded', String(open));
+        icon.className = `fa-solid ${open ? 'fa-circle-chevron-up up' : 'fa-circle-chevron-down down'} inline-drawer-icon`;
+    };
+
+    toggle.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(body.style.display === 'none');
+    });
+    toggle.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(body.style.display === 'none');
+        }
+    });
+
+    wrap.append(toggle, body);
+    return { wrap, body, toggle };
+}
+
+function organizeWorldBookEntryEdit(editEl) {
+    if (!(editEl instanceof HTMLElement)) return;
+    if (editEl.dataset.sillydroidWbOrganized === 'true') return;
+    if (editEl.closest('#entry_edit_template')) return;
+    if (!window.matchMedia('(max-width: 800px)').matches) return;
+
+    const row0 = editEl.querySelector(':scope > .flex-container');
+    const keywordsBlock = editEl.querySelector('[name="keywordsAndLogicBlock"]');
+    const overridesBlock = editEl.querySelector('[name="perEntryOverridesBlock"]');
+    const contentBlock = editEl.querySelector('[name="contentAndCharFilterBlock"]');
+    const commentContainer = editEl.querySelector('.commentContainer');
+    const bottomControls = editEl.querySelector('[name="WIEntryBottomControls"]');
+    const extraRows = Array.from(editEl.querySelectorAll(':scope > .flex-container.flexGap10'));
+    const additionalDrawer = editEl.querySelector(':scope > .inline-drawer:not(.sillydroid-host-wb-drawer)');
+
+    if (!row0 || !contentBlock) {
+        return;
+    }
+
+    editEl.dataset.sillydroidWbOrganized = 'true';
+
+    // 1) 把正文标题上方的 4 个递归复选框容器抽出来，只保留「内容 [⛶] + (Tokens/UID)」
+    const recursionBox = contentBlock.querySelector('label > small > span.flex-container > div.flex-container');
+
+    // 2) 核心区 row0：只放「主要关键字+逻辑/过滤」->「内容正文」->「备注」
+    if (keywordsBlock && keywordsBlock.parentElement !== row0) {
+        row0.prepend(keywordsBlock);
+    }
+    if (contentBlock && keywordsBlock) {
+        keywordsBlock.after(contentBlock);
+    }
+    if (commentContainer) {
+        contentBlock.after(commentContainer);
+    }
+
+    // 3) 独立折叠栏①：开关与递归设置（原内容底部 3 个开关 + 原内容顶部 4 个递归选项）
+    const switchItems = [];
+    if (bottomControls) {
+        bottomControls.classList.add('sillydroid-host-wb-bottom-controls');
+        switchItems.push(bottomControls);
+    }
+    if (recursionBox) {
+        recursionBox.classList.add('sillydroid-host-wb-recursion-grid');
+        switchItems.push(recursionBox);
+    }
+
+    let switchDrawer = null;
+    if (switchItems.length > 0) {
+        const switchCount = switchItems.reduce(
+            (sum, el) => sum + el.querySelectorAll('input[type="checkbox"]').length,
+            0,
+        );
+        switchDrawer = createWorldBookDrawer('开关与递归设置', switchCount, false);
+        for (const item of switchItems) {
+            switchDrawer.body.append(item);
+        }
+    }
+
+    // 4) 独立折叠栏②：高级与过滤设置（扫描深度/大小写/完整单词/组评分/自动化ID/包含组/权重黏性冷却延迟/角色过滤/生成触发器）
+    const advancedItems = [];
+    if (overridesBlock) {
+        advancedItems.push(overridesBlock);
+    }
+    for (const row of extraRows) {
+        advancedItems.push(row);
+    }
+
+    let advancedDrawer = null;
+    if (advancedItems.length > 0) {
+        const advCount = advancedItems.reduce(
+            (sum, el) => sum + el.querySelectorAll('input:not([type="checkbox"]), select, textarea').length,
+            0,
+        );
+        advancedDrawer = createWorldBookDrawer('高级与过滤设置', advCount, false);
+        for (const item of advancedItems) {
+            advancedDrawer.body.append(item);
+        }
+    }
+
+    // 5) 按顺序放回 editEl：核心区 -> 开关与递归（折叠）-> 高级与过滤（折叠）-> 额外匹配来源（原生折叠）
+    if (switchDrawer) {
+        if (additionalDrawer) {
+            editEl.insertBefore(switchDrawer.wrap, additionalDrawer);
+        } else {
+            editEl.append(switchDrawer.wrap);
+        }
+    }
+    if (advancedDrawer) {
+        if (additionalDrawer) {
+            editEl.insertBefore(advancedDrawer.wrap, additionalDrawer);
+        } else {
+            editEl.append(advancedDrawer.wrap);
+        }
+    }
+}
+
+function organizeAllWorldBookEntryEdits() {
+    document.querySelectorAll('#world_popup .world_entry_edit').forEach(organizeWorldBookEntryEdit);
+}
+
+function observeWorldBookEntryEdit() {
+    if (document.documentElement.dataset[worldBookLayoutObserverId]) {
+        organizeAllWorldBookEntryEdits();
+        return;
+    }
+
+    if (!document.body) {
+        window.setTimeout(observeWorldBookEntryEdit, 100);
+        return;
+    }
+
+    document.documentElement.dataset[worldBookLayoutObserverId] = 'true';
+
+    const tryOrganize = node => {
+        if (!(node instanceof Element)) return;
+        if (node.matches('.world_entry_edit')) {
+            organizeWorldBookEntryEdit(node);
+            return;
+        }
+        node.querySelectorAll('.world_entry_edit').forEach(organizeWorldBookEntryEdit);
+    };
+
+    const observer = new MutationObserver(mutations => {
+        for (const mutation of mutations) {
+            for (const node of mutation.addedNodes) {
+                tryOrganize(node);
+            }
+        }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // 双保险：点击展开条目抽屉时再补扫一次（异步渲染也不漏）
+    document.addEventListener('click', event => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (target?.closest('#world_popup .world_entry .inline-drawer-toggle')) {
+            window.requestAnimationFrame(organizeAllWorldBookEntryEdits);
+            window.setTimeout(organizeAllWorldBookEntryEdits, 60);
+        }
+    }, true);
+
+    organizeAllWorldBookEntryEdits();
+}
+
 function observeAndroidMultipleSelect2() {
     if (!shouldUnifyAndroidMultipleSelect() || !isAndroidTouchEnvironment() || document.documentElement.dataset[worldInfoSelect2ObserverId]) {
         return;
@@ -2767,6 +2965,7 @@ async function init() {
     syncMessageAlertListener();
     applyThemeState();
     observeAndroidMultipleSelect2();
+    observeWorldBookEntryEdit();
     await ensureSettingsPanel();
 }
 
