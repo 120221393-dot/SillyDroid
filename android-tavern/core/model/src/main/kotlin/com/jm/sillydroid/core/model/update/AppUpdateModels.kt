@@ -83,7 +83,8 @@ data class AppDownloadRecord(
 data class AppUpdateRequestConfig(
     val latestReleaseMetadataUrl: String,
     val buildType: String,
-    val currentVersionName: String
+    val currentVersionName: String,
+    val allowCurrentVersion: Boolean = false
 )
 
 data class AppUpdateBuildConfig(

@@ -214,6 +214,8 @@ class MainActivity : AppCompatActivity() {
                     crashType = "user-feedback"
                 )
             },
+            githubRepository = appGraph.appUpdateBuildConfig.githubRepository,
+            hostVersion = appGraph.appUpdateBuildConfig.hostVersion,
             recordHostDiagnostic = ::recordDefaultHostDiagnostic
         )
         browserHost = createBrowserHost()
@@ -504,6 +506,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun uploadPendingCrashLogBundle(trigger: String) {
+        if (appGraph.appUpdateBuildConfig.crashLogUploadUrl.isBlank() ||
+            appGraph.appUpdateBuildConfig.crashLogUploadWriterApiKey.isBlank()
+        ) {
+            return
+        }
         if (!hostConfigStore.crashLogUploadEnabled) {
             recordDefaultHostDiagnostic(
                 category = "log_upload",

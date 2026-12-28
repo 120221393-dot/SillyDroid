@@ -37,6 +37,8 @@ class FloatingLogsHost(
     private val applyBrowserPageZoomPercent: (Int) -> Boolean,
     private val feedbackImageLauncher: ActivityResultLauncher<String>,
     private val feedbackUploadConfig: () -> HostLogBundleUploadRequestConfig,
+    private val githubRepository: String = "",
+    private val hostVersion: String = "",
     private val recordHostDiagnostic: (category: String, body: String) -> Unit
 ) {
     private val bubble: ImageButton = activity.findViewById(R.id.floatingLogsBubble)
@@ -140,6 +142,7 @@ class FloatingLogsHost(
                 feedbackSelectedImage = { count -> activity.getString(R.string.floating_logs_feedback_selected_image, count) },
                 feedbackSubmit = { activity.getString(R.string.floating_logs_feedback_submit) },
                 feedbackStarted = { activity.getString(R.string.floating_logs_feedback_started) },
+                feedbackGithubOpened = { zipFileName -> activity.getString(R.string.floating_logs_feedback_github_opened, zipFileName) },
                 feedbackFailed = { activity.getString(R.string.floating_logs_feedback_failed) }
             ),
             scrollThumbController = DraggableScrollThumbController(
@@ -156,6 +159,8 @@ class FloatingLogsHost(
             applyBrowserPageZoomPercent = applyBrowserPageZoomPercent,
             feedbackImageLauncher = feedbackImageLauncher,
             feedbackUploadConfig = feedbackUploadConfig,
+            githubRepository = githubRepository,
+            hostVersion = hostVersion,
             recordHostDiagnostic = recordHostDiagnostic
         )
     }

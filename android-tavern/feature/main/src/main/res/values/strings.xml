@@ -59,8 +59,9 @@
     <string name="floating_logs_open_settings_button">打开设置</string>
     <string name="floating_logs_open_browser_button">在浏览器打开</string>
     <string name="floating_logs_feedback_button">反馈</string>
-    <string name="floating_logs_feedback_title">提交反馈</string>
-    <string name="floating_logs_feedback_message">可选填问题详情，也可以附截图。只有你手动选择的图片才会随反馈发送 🔒\n提交后会在后台处理，不影响继续使用。</string>
+    <string name="floating_logs_feedback_title">提交反馈 / 报错</string>
+    <string name="floating_logs_feedback_message">填写问题详情后，会先将诊断日志导出到系统 Download 目录，并打开项目 GitHub Issues 页面供你提交（不会主动带出聊天内容或 API Key 🔒）。</string>
+    <string name="floating_logs_feedback_github_opened">诊断包已保存至 Download（%1$s），已打开项目反馈页。</string>
     <string name="floating_logs_feedback_hint">问题详情（选填）</string>
     <string name="floating_logs_feedback_choose_image">添加图片</string>
     <string name="floating_logs_feedback_no_image">未选择图片</string>

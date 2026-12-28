@@ -51,7 +51,8 @@ class AppUpdateCoordinator(
     data class AboutUi(
         val versionView: TextView,
         val statusView: TextView,
-        val actionButton: MaterialButton
+        val actionButton: MaterialButton,
+        val reinstallButton: MaterialButton? = null
     )
 
     private data class AboutVersionInfo(
@@ -77,6 +78,11 @@ class AppUpdateCoordinator(
         aboutUi?.actionButton?.setOnClickListener {
             activity.lifecycleScope.launch {
                 handleUpdateAction()
+            }
+        }
+        aboutUi?.reinstallButton?.setOnClickListener {
+            activity.lifecycleScope.launch {
+                handleReinstallCurrentVersionAction()
             }
         }
         renderState()
@@ -329,12 +335,23 @@ class AppUpdateCoordinator(
 
     private fun clearInstalledVersionState() {
         val currentVersionName = resolveCurrentVersionName()
+        val downloadState = appUpdateRepository.cachedDownloadState()
+        val isDownloadingOrReadySameVersion = downloadState != null &&
+            compareVersionNames(downloadState.versionName, currentVersionName) == 0 &&
+            (downloadState.verifiedReadyToInstall ||
+                downloadState.status == AppDownloadStatus.DOWNLOADING ||
+                downloadState.status == AppDownloadStatus.PENDING ||
+                downloadState.status == AppDownloadStatus.RUNNING ||
+                downloadState.status == AppDownloadStatus.RESUMABLE)
+        if (isDownloadingOrReadySameVersion) {
+            return
+        }
+
         val availableRelease = appUpdateRepository.cachedAvailableRelease()
         if (availableRelease != null && compareVersionNames(availableRelease.versionName, currentVersionName) <= 0) {
             appUpdateRepository.clearAvailableRelease()
         }
 
-        val downloadState = appUpdateRepository.cachedDownloadState()
         if (downloadState != null && compareVersionNames(downloadState.versionName, currentVersionName) <= 0) {
             clearDownloadState(removeDownload = false)
         }
@@ -450,6 +467,11 @@ class AppUpdateCoordinator(
             ui.statusView.text = statusText
             ui.actionButton.text = actionText
             ui.actionButton.isEnabled = actionEnabled
+            val isActivelyDownloading = currentDownload != null &&
+                (currentDownload.status == AppDownloadStatus.DOWNLOADING ||
+                    currentDownload.status == AppDownloadStatus.PENDING ||
+                    currentDownload.status == AppDownloadStatus.RUNNING)
+            ui.reinstallButton?.isEnabled = !isActivelyDownloading
         }
     }
 

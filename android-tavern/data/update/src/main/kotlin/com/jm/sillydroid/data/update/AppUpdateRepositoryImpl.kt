@@ -46,8 +46,24 @@ class AppUpdateRepositoryImpl(
     }
 
     override suspend fun fetchLatestAvailableRelease(config: AppUpdateRequestConfig): AvailableAppRelease? {
+        val raw = fetchText(config.latestReleaseMetadataUrl).trim()
+        if (raw.startsWith("[")) {
+            return SiteLatestReleaseParser.parseGitHubReleasesArray(
+                releases = JSONArray(raw),
+                config = config,
+                fetchJsonObject = ::fetchJsonObject
+            )
+        }
+        val root = JSONObject(raw)
+        if (root.has("tag_name") && root.has("assets")) {
+            return SiteLatestReleaseParser.parseGitHubReleaseObject(
+                release = root,
+                config = config,
+                fetchJsonObject = ::fetchJsonObject
+            )
+        }
         return SiteLatestReleaseParser.parseLatestAvailableRelease(
-            latestReleaseState = fetchJsonObject(config.latestReleaseMetadataUrl),
+            latestReleaseState = root,
             config = config
         )
     }

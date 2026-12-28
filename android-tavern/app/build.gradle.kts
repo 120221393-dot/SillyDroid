@@ -254,18 +254,17 @@ android {
         versionName = androidVersionName
         buildConfigField("String", "SILLYDROID_HOST_VERSION", quoteBuildConfigString(androidHostVersion))
         buildConfigField("String", "SILLYDROID_UPSTREAM_VERSION", quoteBuildConfigString(androidUpstreamVersion))
-        buildConfigField("String", "SILLYDROID_GITHUB_REPOSITORY", quoteBuildConfigString("jialmaster/SillyDroid"))
-        // App 内更新与官网首页共用同一份 latest JSON，避免继续扫描 GitHub Releases API
-        // 并在 release 删除 / 编辑后读到过期的 latest 语义。
+        buildConfigField("String", "SILLYDROID_GITHUB_REPOSITORY", quoteBuildConfigString("120221393-dot/SillyDroid"))
+        // 直接从本仓库 GitHub Releases API 拉取更新元数据，与实际发布包同步
         buildConfigField(
             "String",
             "SILLYDROID_LATEST_RELEASE_METADATA_URL",
-            quoteBuildConfigString("https://sd.jlmaster.online/api/projects/sillydroid/releases/latest.json")
+            quoteBuildConfigString("https://api.github.com/repos/120221393-dot/SillyDroid/releases?per_page=15")
         )
         buildConfigField(
             "String",
             "SILLYDROID_CRASH_LOG_UPLOAD_URL",
-            quoteBuildConfigString("https://sd.jlmaster.online/api/admin/projects/sillydroid/crash-logs")
+            quoteBuildConfigString(System.getenv("SILLYDROID_CRASH_LOG_UPLOAD_URL").orEmpty().trim())
         )
         buildConfigField(
             "String",

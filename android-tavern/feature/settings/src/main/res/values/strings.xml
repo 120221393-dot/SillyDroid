@@ -91,6 +91,9 @@
     <string name="bootstrap_settings_settings_summary">端口和服务配置集中在这里，按分组折叠显示。</string>
     <string name="bootstrap_settings_about_summary">这里集中显示当前宿主说明、版本信息和应用更新入口，主界面不再单独保留更新按钮。</string>
     <string name="bootstrap_settings_about_github">打开 GitHub 项目主页</string>
+    <string name="bootstrap_settings_about_feedback_action">问题反馈 / 提交报错（GitHub Issues）</string>
+    <string name="bootstrap_settings_about_reinstall_action">重新下载并安装当前版本</string>
+    <string name="bootstrap_settings_logs_github_issue_opened">日志包已导出至系统 Download（%1$s），请在打开的 GitHub Issue 页面附上并提交。</string>
     <string name="bootstrap_settings_about_info_title">应用信息</string>
     <string name="bootstrap_settings_about_info_body">心栈 宿主负责在本机启动 Tavern 服务、管理扩展和执行完整数据迁移。关于页会集中展示宿主信息、运行时来源和更新状态，不会直接改动当前 Tavern 配置。</string>
     <string name="bootstrap_settings_about_crash_upload_title">帮助改进崩溃诊断</string>

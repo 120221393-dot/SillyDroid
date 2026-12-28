@@ -1,12 +1,15 @@
-# SillyDroid Android
+# 心栈（主版）Android
 
-[![APK Action](https://img.shields.io/github/actions/workflow/status/jialmaster/SillyDroid/sillydroid-upstream-apk.yml?label=SillyDroid%20APK)](https://github.com/jialmaster/SillyDroid/actions/workflows/sillydroid-upstream-apk.yml)
-[![Runtime Release Tag](https://img.shields.io/badge/Runtime%20Release%20Tag-tavern--runtime--linux--arm64-2563eb)](https://github.com/jialmaster/SillyDroid/releases/tag/tavern-runtime-linux-arm64)
-[![Latest Release](https://img.shields.io/github/v/release/jialmaster/SillyDroid?display_name=tag&label=SillyDroid%20Version)](https://github.com/jialmaster/SillyDroid/releases)
-[![Release Time](https://img.shields.io/github/release-date/jialmaster/SillyDroid?label=SillyDroid%20Release%20Time)](https://github.com/jialmaster/SillyDroid/releases)
+[![APK Action](https://img.shields.io/github/actions/workflow/status/120221393-dot/SillyDroid/sillydroid-upstream-apk.yml?label=%E5%BF%83%E6%A0%88%20APK)](https://github.com/120221393-dot/SillyDroid/actions/workflows/sillydroid-upstream-apk.yml)
+[![Latest Release](https://img.shields.io/github/v/release/120221393-dot/SillyDroid?include_prereleases&display_name=tag&label=%E5%BF%83%E6%A0%88%20Version)](https://github.com/120221393-dot/SillyDroid/releases)
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-red)](LICENSE)
 
-这个仓库维护 SillyDroid Android 宿主、离线运行时打包链，以及基于指定 SillyTavern tag 的 APK 构建与发布流程。
+> **项目定位（双分支独立维护）**
+> - **心栈（主版）**（本仓库 `120221393-dot/SillyDroid`，包名 `com.jm.sillydroid.debug`）：面向**酒馆个性化微调与深度定制**（世界书排版精修、后端插件、悬浮球状态等），保持完整高自由度能力。
+> - **心栈 Lite**（独立仓库 [`120221393-dot/xinzhan-lite`](https://github.com/120221393-dot/xinzhan-lite)，包名 `com.jm.xinzhanlite.debug`）：面向**新手友好的 UI 重构与流程精简**，在保证完整功能的前提下更易上手与理解，可与主版同时安装共存。
+> - 问题反馈与报错提交：[GitHub Issues](https://github.com/120221393-dot/SillyDroid/issues)
+
+这个仓库维护 **心栈** Android 宿主、离线运行时打包链，以及基于指定 SillyTavern tag 的 APK 构建与发布流程。
 
 上游 SillyTavern 源码不会长期作为主工程保存在仓库里；构建时会同步指定 tag，先生成 stage 3 的不可变 server source（源码与 npm 运行依赖），再由 stage 4 把该包、dependency packs、宿主脚本和 patch assets 分别写入 APK assets。Stage 3 只受上游 Tavern tag 与上游 npm lockfile 控制，不承载宿主启动脚本、runtime patch 或 Android 侧启动策略。
 

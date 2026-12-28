@@ -1,6 +1,8 @@
 package com.jm.sillydroid.feature.main.ui.home.floatinglogs
 
+import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.text.InputType
 import android.util.Size
 import android.view.ContextThemeWrapper
@@ -72,6 +74,8 @@ class FloatingLogsController(
     private val applyBrowserPageZoomPercent: (Int) -> Boolean,
     private val feedbackImageLauncher: ActivityResultLauncher<String>,
     private val feedbackUploadConfig: () -> HostLogBundleUploadRequestConfig,
+    private val githubRepository: String = "",
+    private val hostVersion: String = "",
     private val recordHostDiagnostic: (category: String, body: String) -> Unit
 ) : DefaultLifecycleObserver {
     private var refreshJob: Job? = null
@@ -908,12 +912,18 @@ class FloatingLogsController(
     }
 
     private fun uploadFeedback(detail: String, imageUris: List<Uri>) {
+        val config = feedbackUploadConfig()
+        if (config.uploadUrl.isBlank() || config.writerApiKey.isBlank()) {
+            exportFeedbackAndOpenGitHubIssue(detail = detail)
+            return
+        }
+
         Toast.makeText(activity, text.feedbackStarted(), Toast.LENGTH_SHORT).show()
         scope.launch {
             val result = withContext(dispatchers.io) {
                 runCatching {
                     logRepository.uploadFeedbackBundle(
-                        config = feedbackUploadConfig().copy(
+                        config = config.copy(
                             notes = detail.trim().takeIf { value -> value.isNotBlank() }
                         ),
                         feedbackText = detail,
@@ -936,6 +946,57 @@ class FloatingLogsController(
                     "log_upload",
                     "event=feedback_upload_failed reason=${error.javaClass.simpleName} message=${error.message.orEmpty()}"
                 )
+                Toast.makeText(activity, text.feedbackFailed(), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun exportFeedbackAndOpenGitHubIssue(detail: String) {
+        scope.launch {
+            val exportResult = withContext(dispatchers.io) {
+                runCatching {
+                    val entries = logRepository.listExportableEntries()
+                    val selected = entries
+                        .filter { entry -> entry.defaultSelectedForExport }
+                        .map { entry -> entry.relativePath }
+                        .toSet()
+                        .ifEmpty { entries.map { entry -> entry.relativePath }.toSet() }
+                    logRepository.exportToPublicDownloads(includedRelativePaths = selected)
+                }
+            }
+            exportResult.onSuccess { export ->
+                val repo = githubRepository.trim()
+                if (repo.isNotBlank()) {
+                    val titleSummary = detail.trim().lineSequence().firstOrNull()?.take(36)?.ifBlank { null } ?: "问题反馈"
+                    val title = "[反馈] $titleSummary (${hostVersion.ifBlank { Build.MODEL }})"
+                    val body = buildString {
+                        appendLine("## 问题描述")
+                        appendLine(detail.trim().ifBlank { "（请补充具体现象与复现步骤）" })
+                        appendLine()
+                        appendLine("## 环境与诊断包")
+                        if (hostVersion.isNotBlank()) {
+                            appendLine("- 宿主版本：$hostVersion")
+                        }
+                        appendLine("- 设备型号：${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})")
+                        appendLine("- 已导出诊断包：`Download/${export.bundleFileName}`（请在下方拖拽或选择该 ZIP 附件上传）")
+                    }
+                    val issueUri = Uri.parse("https://github.com/$repo/issues/new")
+                        .buildUpon()
+                        .appendQueryParameter("title", title)
+                        .appendQueryParameter("body", body)
+                        .build()
+                    runCatching {
+                        activity.startActivity(
+                            Intent(Intent.ACTION_VIEW, issueUri).apply {
+                                addCategory(Intent.CATEGORY_BROWSABLE)
+                            }
+                        )
+                    }
+                }
+                val message = text.feedbackGithubOpened(export.bundleFileName)
+                    .ifBlank { text.downloadSuccess(export.bundleFileName, export.publicLocationLabel) }
+                Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+            }.onFailure {
                 Toast.makeText(activity, text.feedbackFailed(), Toast.LENGTH_SHORT).show()
             }
         }
@@ -1063,5 +1124,6 @@ data class FloatingLogsText(
     val feedbackSelectedImage: (count: Int) -> String,
     val feedbackSubmit: () -> String,
     val feedbackStarted: () -> String,
+    val feedbackGithubOpened: (zipFileName: String) -> String = { _ -> "" },
     val feedbackFailed: () -> String
 )

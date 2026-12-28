@@ -1,5 +1,8 @@
 package com.jm.sillydroid.feature.settings.ui.logs
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -42,7 +45,13 @@ class BootstrapSettingsLogsCoordinator(
     private val preferTavernServerLog: () -> Boolean,
     private val setBusy: (Boolean) -> Unit,
     private val showError: (String) -> Unit,
-    private val showMessage: (String) -> Unit
+    private val showMessage: (String) -> Unit,
+    private val launchExternalIntent: (Intent) -> Boolean = { intent ->
+        runCatching {
+            activity.startActivity(intent)
+            true
+        }.getOrDefault(false)
+    }
 ) : DefaultLifecycleObserver {
     private var busy = false
     private var currentSnapshot: HostLogSnapshot? = null
@@ -177,14 +186,21 @@ class BootstrapSettingsLogsCoordinator(
     }
 
     private fun uploadLogBundle(selectedRelativePaths: Set<String>) {
+        val configuredUrl = uploadConfig.crashLogUploadUrl.trim()
+        val configuredKey = uploadConfig.crashLogUploadWriterApiKey.trim()
+        if (configuredUrl.isBlank() || configuredKey.isBlank()) {
+            exportAndOpenGitHubIssue(selectedRelativePaths)
+            return
+        }
+
         activity.lifecycleScope.launch {
             setBusyState(true)
             val result = withContext(dispatchers.io) {
                 runCatching {
                     hostLogRepository.uploadBundle(
                         config = HostLogBundleUploadRequestConfig(
-                            uploadUrl = uploadConfig.crashLogUploadUrl,
-                            writerApiKey = uploadConfig.crashLogUploadWriterApiKey,
+                            uploadUrl = configuredUrl,
+                            writerApiKey = configuredKey,
                             source = "manual-settings-log-upload"
                         ),
                         includedRelativePaths = selectedRelativePaths
@@ -202,6 +218,50 @@ class BootstrapSettingsLogsCoordinator(
                 )
             }.onFailure { exception ->
                 showError(exception.message ?: activity.getString(R.string.bootstrap_settings_logs_upload_failed))
+            }
+        }
+    }
+
+    private fun exportAndOpenGitHubIssue(selectedRelativePaths: Set<String>) {
+        activity.lifecycleScope.launch {
+            setBusyState(true)
+            val exportResult = withContext(dispatchers.io) {
+                runCatching {
+                    hostLogRepository.exportToPublicDownloads(includedRelativePaths = selectedRelativePaths)
+                }
+            }
+            setBusyState(false)
+
+            exportResult.onSuccess { export ->
+                val repository = uploadConfig.githubRepository.trim()
+                val title = "[报错日志] ${Build.MODEL} / Android ${Build.VERSION.RELEASE} (${uploadConfig.hostVersion})"
+                val body = buildString {
+                    appendLine("## 问题描述")
+                    appendLine("（请简述触发报错时的操作步骤）")
+                    appendLine()
+                    appendLine("## 环境与诊断包")
+                    appendLine("- 宿主版本：${uploadConfig.hostVersion} (${uploadConfig.buildType})")
+                    appendLine("- 设备型号：${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})")
+                    appendLine("- 已导出日志包：`Download/${export.bundleFileName}`（请在下方拖拽或点击选择该 ZIP 附件上传）")
+                }
+                val issueUri = Uri.parse("https://github.com/$repository/issues/new")
+                    .buildUpon()
+                    .appendQueryParameter("title", title)
+                    .appendQueryParameter("body", body)
+                    .build()
+                launchExternalIntent(
+                    Intent(Intent.ACTION_VIEW, issueUri).apply {
+                        addCategory(Intent.CATEGORY_BROWSABLE)
+                    }
+                )
+                showMessage(
+                    activity.getString(
+                        R.string.bootstrap_settings_logs_github_issue_opened,
+                        export.bundleFileName
+                    )
+                )
+            }.onFailure { exception ->
+                showError(exception.message ?: activity.getString(R.string.bootstrap_settings_logs_export_failed))
             }
         }
     }

@@ -995,6 +995,7 @@ jobs:
           printf 'site_release_action=%s\n' "$site_release_action" >> "$GITHUB_OUTPUT"
 
       - name: Dispatch site release state publish
+        if: ${{ vars.SILLYDROID_SITE_BASE_URL != '' }}
         run: |
           set -euo pipefail
 
