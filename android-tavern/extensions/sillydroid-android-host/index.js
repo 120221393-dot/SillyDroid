@@ -2427,12 +2427,11 @@ function ensureAndroidMultipleSelect2() {
 }
 
 
-// ── 世界书条目编辑框：移动端三层分区 + 底部一排三抽屉（仅在窄屏生效）──
-// 1. 顶栏由 CSS 排成：操作与状态圆点行 -> 条目名独立行 -> 「位置 / 顺序 / 深度 / 触发%」同一排；
-// 2. 核心区：主要关键字 + 逻辑/可选过滤器 紧贴在内容框上方；
-// 3. 底部三个折叠项（「开关递归」「高级过滤」「匹配来源」）排成同一排 3 个抽屉按钮，
-//    点击哪个就在这排抽屉正下方展开对应面板，再点则收起；
-// 4. 只搬移 DOM 节点，不改写任何业务控件的 name/id/class，ST 原生 jQuery 事件完全保留。
+// ── 世界书条目编辑框：移动端精简顶栏 + 单行窄折叠栏（位置/顺序/深度/触发/逻辑/可选过滤）+ 底部一排三抽屉 ──
+// 1. 顶栏：条目开关加大、头部展开/收起按钮居中且加宽；第 2 行仅留条目名称独立全宽；
+// 2. WIEnteryHeaderControls（位置/顺序/深度/触发%）在未展开时通过 CSS 隐藏；展开条目时与「逻辑/可选过滤器」
+//    一起收进「主要关键字」正下方的一条紧凑单行折叠栏（默认折叠，点击展开，收起条目抽屉前自动归位保护节点）；
+// 3. 底部三个折叠项（「开关递归」「高级过滤」「匹配来源」）排成同一排 3 个抽屉按钮，点击哪个就在下方展开哪个。
 const worldBookLayoutObserverId = 'sillydroidWorldBookLayoutObserved';
 
 function createWorldBookTabBar(tabsSpec) {
@@ -2501,11 +2500,105 @@ function createWorldBookTabBar(tabsSpec) {
     return container;
 }
 
+function createWorldBookMetaFold({ headerControls, logicCtrl, keySecondaryCtrl, entryEl }) {
+    const fold = document.createElement('div');
+    fold.className = 'sillydroid-host-wb-meta-fold';
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'sillydroid-host-wb-meta-toggle';
+    toggleBtn.setAttribute('aria-expanded', 'false');
+
+    const leftText = document.createElement('span');
+    leftText.className = 'sillydroid-host-wb-meta-title';
+    leftText.textContent = '位置 · 顺序 · 深度 · 触发 · 逻辑过滤';
+
+    const rightWrap = document.createElement('span');
+    rightWrap.className = 'sillydroid-host-wb-meta-right';
+
+    const summarySpan = document.createElement('span');
+    summarySpan.className = 'sillydroid-host-wb-meta-summary';
+
+    const chevron = document.createElement('i');
+    chevron.className = 'fa-solid fa-chevron-down sillydroid-host-wb-meta-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+
+    rightWrap.append(summarySpan, chevron);
+    toggleBtn.append(leftText, rightWrap);
+
+    const body = document.createElement('div');
+    body.className = 'sillydroid-host-wb-meta-body';
+    body.style.display = 'none';
+
+    if (headerControls) {
+        headerControls.classList.add('sillydroid-host-wb-meta-pos-row');
+        body.append(headerControls);
+    }
+
+    if (logicCtrl || keySecondaryCtrl) {
+        const logicRow = document.createElement('div');
+        logicRow.className = 'sillydroid-host-wb-meta-logic-row';
+        if (logicCtrl) logicRow.append(logicCtrl);
+        if (keySecondaryCtrl) logicRow.append(keySecondaryCtrl);
+        body.append(logicRow);
+    }
+
+    const updateSummary = () => {
+        if (!entryEl) return;
+        const posSel = entryEl.querySelector('select[name="position"]');
+        const ordInp = entryEl.querySelector('input[name="order"]');
+        const posText = posSel?.selectedOptions?.[0]?.textContent?.trim()?.replace(/\s+/g, '') || '';
+        const shortPos = posText.length > 8 ? posText.slice(0, 8) + '…' : posText;
+        const ordText = ordInp?.value !== undefined && ordInp?.value !== '' ? `#${ordInp.value}` : '';
+        summarySpan.textContent = [shortPos, ordText].filter(Boolean).join(' ');
+    };
+
+    updateSummary();
+    window.setTimeout(updateSummary, 120);
+    body.addEventListener('input', updateSummary);
+    body.addEventListener('change', updateSummary);
+
+    let open = false;
+    toggleBtn.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        open = !open;
+        fold.classList.toggle('is-open', open);
+        toggleBtn.setAttribute('aria-expanded', String(open));
+        chevron.className = `fa-solid ${open ? 'fa-chevron-up' : 'fa-chevron-down'} sillydroid-host-wb-meta-chevron`;
+        body.style.display = open ? 'flex' : 'none';
+    });
+
+    fold.append(toggleBtn, body);
+    return fold;
+}
+
+function restoreHeaderControlsToHeader(entryEl) {
+    if (!(entryEl instanceof HTMLElement)) return;
+    const headerControls = entryEl.querySelector('.WIEnteryHeaderControls');
+    const titleStatus = entryEl.querySelector('.WIEntryTitleAndStatus');
+    if (headerControls && titleStatus && titleStatus.parentElement && headerControls.parentElement !== titleStatus.parentElement) {
+        headerControls.classList.remove('sillydroid-host-wb-meta-pos-row');
+        titleStatus.after(headerControls);
+    }
+}
+
 function organizeWorldBookEntryEdit(editEl) {
     if (!(editEl instanceof HTMLElement)) return;
-    if (editEl.dataset.sillydroidWbOrganized === 'true') return;
     if (editEl.closest('#entry_edit_template')) return;
     if (!window.matchMedia('(max-width: 800px)').matches) return;
+
+    const entryEl = editEl.closest('.world_entry');
+    if (editEl.dataset.sillydroidWbOrganized === 'true') {
+        // 若条目收起后再次点开（未触发 clearEntryList 销毁），确保 headerControls 重新迁回折叠栏内
+        const metaBody = editEl.querySelector('.sillydroid-host-wb-meta-body');
+        const headerControls = entryEl?.querySelector('.inline-drawer-header .WIEnteryHeaderControls');
+        if (metaBody && headerControls) {
+            headerControls.classList.add('sillydroid-host-wb-meta-pos-row');
+            metaBody.prepend(headerControls);
+        }
+        return;
+    }
 
     const row0 = editEl.querySelector(':scope > .flex-container');
     const keywordsBlock = editEl.querySelector('[name="keywordsAndLogicBlock"]');
@@ -2522,12 +2615,33 @@ function organizeWorldBookEntryEdit(editEl) {
 
     editEl.dataset.sillydroidWbOrganized = 'true';
 
-    // 把正文标题上方的 4 个递归复选框容器抽出来，正文上方只留清爽的「内容 [⛶] + (Tokens/UID)」
+    // 1) 提取顶栏的「位置 / 顺序 / 深度 / 触发%」与关键字块的「逻辑 + 可选过滤器」，合并进一条紧凑单行折叠栏
+    const headerControls = entryEl?.querySelector('.WIEnteryHeaderControls') || null;
+    const keyPrimaryCtrl = keywordsBlock?.querySelector('.keyprimary') || null;
+    const logicCtrl = keywordsBlock?.querySelector('select[name="entryLogicType"]')?.closest('.world_entry_form_control') || null;
+    const keySecondaryCtrl = keywordsBlock?.querySelector('.keysecondary') || null;
+
+    if (headerControls || logicCtrl || keySecondaryCtrl) {
+        const metaFold = createWorldBookMetaFold({
+            headerControls,
+            logicCtrl,
+            keySecondaryCtrl,
+            entryEl,
+        });
+        row0.prepend(metaFold);
+    }
+
+    // 2) 把正文标题上方的 4 个递归复选框容器抽出来，正文上方只留清爽的「内容 [⛶] + (Tokens/UID)」
     const recursionBox = contentBlock.querySelector('label > small > span.flex-container > div.flex-container');
 
-    // 核心区 row0：主要关键字 + 逻辑/可选过滤器 -> 内容正文 -> 备忘录
-    if (keywordsBlock && keywordsBlock.parentElement !== row0) {
-        row0.prepend(keywordsBlock);
+    // 3) 核心区 row0：单行窄折叠栏 -> 主要关键字 -> 内容正文 -> 备忘录
+    const metaFoldEl = row0.querySelector(':scope > .sillydroid-host-wb-meta-fold');
+    if (keywordsBlock) {
+        if (metaFoldEl) {
+            metaFoldEl.after(keywordsBlock);
+        } else if (keywordsBlock.parentElement !== row0) {
+            row0.prepend(keywordsBlock);
+        }
     }
     if (contentBlock && keywordsBlock) {
         keywordsBlock.after(contentBlock);
@@ -2536,7 +2650,7 @@ function organizeWorldBookEntryEdit(editEl) {
         contentBlock.after(commentContainer);
     }
 
-    // 底部一排三个并列抽屉：点开哪个在正下方展开哪个
+    // 4) 底部一排三个并列抽屉：点开哪个在正下方展开哪个
     const tabsSpec = [];
 
     const switchNodes = [];
@@ -2616,7 +2730,18 @@ function observeWorldBookEntryEdit() {
 
     document.addEventListener('click', event => {
         const target = event.target instanceof Element ? event.target : null;
-        if (target?.closest('#world_popup .world_entry .inline-drawer-toggle')) {
+        const toggleEl = target?.closest('#world_popup .world_entry .inline-drawer-toggle');
+        if (!toggleEl) return;
+
+        const entryEl = toggleEl.closest('.world_entry');
+        const outlet = entryEl?.querySelector('.inline-drawer-outlet');
+        const isCurrentlyOpen = outlet instanceof HTMLElement && window.getComputedStyle(outlet).display !== 'none';
+
+        if (isCurrentlyOpen && entryEl) {
+            // 即将收起条目：先把 WIEnteryHeaderControls 归位回顶栏（CSS 在顶栏下隐藏它），
+            // 防止 ST 延时 clearEntryList(editOutlet) 把位置/顺序/深度/触发节点一起清空销毁！
+            restoreHeaderControlsToHeader(entryEl);
+        } else {
             window.requestAnimationFrame(organizeAllWorldBookEntryEdits);
             window.setTimeout(organizeAllWorldBookEntryEdits, 60);
         }

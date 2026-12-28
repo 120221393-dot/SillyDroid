@@ -1,10 +1,10 @@
 {
   "display_name": "安卓宿主",
   "loading_order": 25,
-  "version": "1.0.19",
+  "version": "1.0.20",
   "author": "SillyDroid",
-  "js": "index.js?v=1.0.22",
-  "css": "style.css?v=1.0.13",
+  "js": "index.js?v=1.0.23",
+  "css": "style.css?v=1.0.14",
   "sillydroid_bundle_category": "host",
   "hooks": {
     "activate": "activate"
