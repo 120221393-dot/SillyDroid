@@ -955,12 +955,12 @@ class FloatingLogsController(
         scope.launch {
             val exportResult = withContext(dispatchers.io) {
                 runCatching {
-                    val entries = logRepository.listExportableEntries()
-                    val selected = entries
-                        .filter { entry -> entry.defaultSelectedForExport }
-                        .map { entry -> entry.relativePath }
+                    val options = logRepository.listExportOptions()
+                    val selected = options
+                        .filter { option -> option.selectedByDefault }
+                        .flatMap { option -> option.relativePaths }
                         .toSet()
-                        .ifEmpty { entries.map { entry -> entry.relativePath }.toSet() }
+                        .takeIf { paths -> paths.isNotEmpty() }
                     logRepository.exportToPublicDownloads(includedRelativePaths = selected)
                 }
             }
@@ -994,7 +994,7 @@ class FloatingLogsController(
                     }
                 }
                 val message = text.feedbackGithubOpened(export.bundleFileName)
-                    .ifBlank { text.downloadSuccess(export.bundleFileName, export.publicLocationLabel) }
+                    .ifBlank { text.downloadSuccess(export.bundleFileName, export.zipPath.orEmpty()) }
                 Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
             }.onFailure {
                 Toast.makeText(activity, text.feedbackFailed(), Toast.LENGTH_SHORT).show()
