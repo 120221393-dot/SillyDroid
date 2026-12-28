@@ -412,6 +412,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun maybePromptCrashLogUploadConsent(): Boolean {
+        if (appGraph.appUpdateBuildConfig.crashLogUploadUrl.isBlank() ||
+            appGraph.appUpdateBuildConfig.crashLogUploadWriterApiKey.isBlank()
+        ) {
+            return false
+        }
         if (hostConfigStore.crashLogUploadPromptConsumed) {
             uploadPendingCrashLogBundle(trigger = "app_start")
             return false

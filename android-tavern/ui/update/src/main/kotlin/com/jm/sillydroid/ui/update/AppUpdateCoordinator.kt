@@ -609,11 +609,61 @@ class AppUpdateCoordinator(
         }
     }
 
+    private suspend fun handleReinstallCurrentVersionAction() {
+        val currentDownload = appUpdateRepository.cachedDownloadState()
+        if (currentDownload != null &&
+            (currentDownload.status == AppDownloadStatus.DOWNLOADING ||
+                currentDownload.status == AppDownloadStatus.PENDING ||
+                currentDownload.status == AppDownloadStatus.RUNNING)
+        ) {
+            showMessage(R.string.app_update_download_running)
+            return
+        }
+
+        clearDownloadState(removeDownload = true)
+        appUpdateRepository.clearAvailableRelease()
+        appUpdateRepository.checkErrorMessage = null
+        renderState()
+
+        val result = withContext(dispatchers.io) {
+            runCatching {
+                appUpdateRepository.fetchLatestAvailableRelease(
+                    AppUpdateRequestConfig(
+                        latestReleaseMetadataUrl = buildConfig.latestReleaseMetadataUrl,
+                        buildType = buildConfig.buildType,
+                        currentVersionName = resolveCurrentVersionName(),
+                        allowCurrentVersion = true
+                    )
+                )
+            }
+        }
+
+        result.onSuccess { release ->
+            if (release == null) {
+                showMessage(R.string.app_update_reinstall_not_found)
+                renderState()
+                return@onSuccess
+            }
+            withContext(dispatchers.io) {
+                appUpdateRepository.cleanupDownloadCache(null)
+            }
+            appUpdateRepository.cacheAvailableRelease(release)
+            renderState()
+            startAppUpdateDownloadService()
+            showMessage(R.string.app_update_reinstall_started)
+        }.onFailure { exception ->
+            val errorMessage = formatUpdateCheckError(exception)
+            appUpdateRepository.checkErrorMessage = errorMessage
+            showMessage(activity.getString(R.string.app_update_check_failed_with_reason, errorMessage))
+            renderState()
+        }
+    }
+
     fun forceReinstall(downloadState: AppDownloadState) {
         clearDownloadState(removeDownload = true)
         appUpdateRepository.clearAvailableRelease()
         activity.lifecycleScope.launch {
-            checkForUpdates(silent = false)
+            handleReinstallCurrentVersionAction()
         }
     }
 }

@@ -16,6 +16,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.util.Locale
+import org.json.JSONArray
 import org.json.JSONObject
 
 class AppUpdateRepositoryImpl(

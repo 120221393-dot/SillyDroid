@@ -1239,6 +1239,24 @@
                             android:minHeight="@dimen/sillydroid_control_min_height"
                             android:text="@string/bootstrap_settings_about_update_action_check" />
 
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/bootstrapSettingsAboutReinstallButton"
+                            style="@style/Widget.SillyDroid.SettingsButton.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/sillydroid_space_xs"
+                            android:minHeight="@dimen/sillydroid_control_min_height"
+                            android:text="@string/bootstrap_settings_about_reinstall_action" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/bootstrapSettingsAboutFeedbackButton"
+                            style="@style/Widget.SillyDroid.SettingsButton.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/sillydroid_space_xs"
+                            android:minHeight="@dimen/sillydroid_control_min_height"
+                            android:text="@string/bootstrap_settings_about_feedback_action" />
+
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
